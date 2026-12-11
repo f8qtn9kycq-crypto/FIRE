@@ -1,5 +1,8 @@
 {
   "installCommand": "npm ci",
-  "buildCommand": "npm run build -- --base=/",
-  "outputDirectory": "dist"
+  "buildCommand": "npm test && npm run build -- --base=/",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/FIRE/:path*", "destination": "/:path*" }
+  ]
 }

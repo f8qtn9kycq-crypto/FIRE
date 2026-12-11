@@ -103,6 +103,17 @@ export function parseInputsFromSearch(search) {
   return found ? normalizeInputs(next) : null;
 }
 
+export function serializeInputsToSearch(inputs) {
+  const params = new URLSearchParams();
+
+  for (const field of INPUT_NUMBER_FIELDS) {
+    params.set(field, String(inputs[field] ?? initialInputs[field]));
+  }
+
+  params.set("currencyCode", inputs.currencyCode || "TWD");
+  return params.toString();
+}
+
 export function convertMoneyInputsForCurrency(inputs, nextCurrencyCode) {
   const currentCurrency = CURRENCIES[inputs.currencyCode] || CURRENCIES.TWD;
   const nextCurrency = CURRENCIES[nextCurrencyCode] || CURRENCIES.TWD;
