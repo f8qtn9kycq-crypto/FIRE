@@ -4,6 +4,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/FIRE/",
+      "destination": "/index.html"
+    },
+    {
       "source": "/FIRE/:path*",
       "destination": "/:path*"
     }

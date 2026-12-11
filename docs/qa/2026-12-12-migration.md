@@ -19,7 +19,7 @@ main／目前 Pages 部署基準為 `31a9cede97600d12e9eddcb4328f241903a5ceb3`�
 
 - 保留 `vite.config.js` 預設 `/FIRE/`，供 Pages 相容站建置。
 - `vercel.json` 使用既有根路徑 Vite 建置與 dist，新增測試前置：`npm run test:app && npm run build -- --base=/`。`npm ci` 與 Node 24.x 對齊既有 Vercel 專案。
-- `/FIRE/:path*` 只 rewrite 到同來源 `/:path*`；沒有跨來源 redirect，也不建立帶原 query 的遷移連結。
+- `/FIRE/` 精確 rewrite 到 `/index.html`，`/FIRE/:path*` rewrite 到同來源 `/:path*`；沒有跨來源 redirect，也不建立帶原 query 的遷移連結。
 - GitHub 的 Build workflow 保留 `build` job 名稱與既有 Project gate，順序為鎖定安裝、全套測試、根路徑建置、Pages 建置。只有 push main 才上傳 Pages 產物並部署至原 `github-pages` 環境。
 - 原獨立 deploy.yml 的 Pages job 合併至 Build workflow，依賴 build 成功且只授予 Pages／OIDC 寫入權限。這是消除重複建置，不是停用 Pages。
 - Vercel 沿用 Git 綁定與既有保護，部署內先跑所有應用測試。完整 `npm test` 的 84 項仍由 GitHub CI 執行；Vercel 的 `test:app` 自動發現所有測試檔，只排除需 jq 的 workflow-gates.test.mjs，保留全部財務／個資／狀態測試。PR CI、Vercel 建置與必要獨立審查仍分開記錄；Vercel READY 不代表 production 或合併門檻通過。
@@ -54,3 +54,5 @@ Pages 保留為回復入口。首次正式部署驗證失敗時先保留舊入�
 指定 `gpt-6-luna`／medium，可驗證實際模型 NOT VERIFIED；repo 為 Tier 3，子任務是低風險唯讀機械盤點，範圍僅儲存 API／欄位、核心 blob 與 UI 靜態來源。父代理確認 src／tests／index 相對 #67 無差異、10 核心與 main 相同、讀取原需求及 GitHub 實際部署，完成 84 項測試與兩種建置。子代理無返工；其 schema 單位未明部分由父代理保留為不確定性，不增加金融假設。品質提升、節費與最優選模 NOT VERIFIED。
 
 初次整合 head f375c00 的 Vercel 建置實際失敗：映像缺少 jq，兩項 workflow fixture 測試無法執行。修正為上述應用測試入口，沒有略過 GitHub 的完整 workflow gate，也未新增系統依賴。新 head 的 CI／部署結果於 PR 留言重查。
+
+相容路由實測：a731c26 的 `/`、`/FIRE`、`/FIRE/index.html` 皆 200，但 `/FIRE/` 為 404；根路徑 26 項 URL 斷言已通過。修正加入優先的精確 `/FIRE/`→`/index.html` 同來源 rewrite；新 head 必須重測，不沿用舊路徑結論。
