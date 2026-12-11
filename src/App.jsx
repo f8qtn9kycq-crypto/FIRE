@@ -17,8 +17,8 @@ import {
   isReady,
   normalizeInputs,
   parseInputsFromSearch,
-  serializeInputsToSearch,
 } from "./utils/fireEngine";
+import { getPrivatePlanPath } from "./utils/planUrl";
 import { getPlannerViewAction, PLANNER_VIEWS, transitionPlannerView } from "./utils/plannerView";
 import { getPlanStory } from "./utils/decisionStory";
 
@@ -60,10 +60,9 @@ export default function App() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const query = isResetState ? "blank=1" : serializeInputsToSearch(inp);
-    const nextUrl = `${window.location.pathname}?${query}`;
+    const nextUrl = getPrivatePlanPath(window.location.pathname, isResetState);
     window.history.replaceState({}, "", nextUrl);
-  }, [inp, isResetState]);
+  }, [isResetState]);
 
   const resetInputs = () => {
     if (typeof window === "undefined") return;
