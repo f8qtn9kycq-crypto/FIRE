@@ -3,6 +3,7 @@ import FAQ from "./components/FAQ";
 import Inputs from "./components/Inputs";
 import FormulaGuide from "./components/FormulaGuide";
 import PlanActions from "./components/PlanActions";
+import PlanTransfer from "./components/PlanTransfer";
 import PlannerResults from "./components/PlannerResults";
 import Projection from "./components/Projection";
 import Risk from "./components/Risk";
@@ -44,6 +45,7 @@ export default function App() {
     clearStoredInputs,
     persistCurrentInputs,
     isSharedPlanPending,
+    replacePersistedInputs,
   ] = useLocalStorage("fire-inputs", initialInputs, {
     overrideValue: urlInputs,
     normalize: normalizeInputs,
@@ -100,6 +102,15 @@ export default function App() {
     }
 
     setSharedSaveError("");
+  };
+
+  const importPlan = (inputs) => {
+    if (!replacePersistedInputs(inputs)) return false;
+    window.history.replaceState(window.history.state, "", buildPlanUrl(window.location));
+    setSharedSaveError("");
+    setViewMode(PLANNER_VIEWS.INPUT);
+    setTab(0);
+    return true;
   };
 
   const focusViewHeading = (ref) => {
@@ -179,6 +190,7 @@ export default function App() {
       )}
 
       <main className="app-content">
+        <PlanTransfer inputs={inp} onImport={importPlan} />
         {viewMode === PLANNER_VIEWS.INPUT ? (
           <Inputs
             inp={inp}
