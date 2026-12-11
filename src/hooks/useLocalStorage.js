@@ -66,6 +66,19 @@ export function useLocalStorage(key, initialValue, options = {}) {
     }
   };
 
+  const replacePersistedValue = (nextValue) => {
+    try {
+      const normalizedValue = normalize(nextValue);
+      if (!persistStoredValue(getBrowserStorage(), key, normalizedValue)) return false;
+      setValue(normalizedValue);
+      setIsOverridePending(false);
+      setSkipPersistence(false);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const clearValue = () => {
     try {
       clearStoredValue(getBrowserStorage(), key);
@@ -77,5 +90,5 @@ export function useLocalStorage(key, initialValue, options = {}) {
     setValue(normalize(initialValue));
   };
 
-  return [value, updateValue, clearValue, persistCurrentValue, isOverridePending];
+  return [value, updateValue, clearValue, persistCurrentValue, isOverridePending, replacePersistedValue];
 }
