@@ -85,7 +85,7 @@ test("a divergent shared plan stays isolated until the user explicitly saves it"
   assert.equal(storage.getItem("fire-inputs"), JSON.stringify(nextEdit));
 });
 
-test("a shared URL matching the saved plan preserves raw storage and resumes on edit", () => {
+test("a shared URL matching the saved plan still requires an explicit save", () => {
   const savedPlanRaw = '{ "age": 45, "assets": 1000, "retAge": 65 }';
   const savedPlan = { age: 45, assets: 1000, retAge: 65 };
   const storage = new MemoryStorage({ "fire-inputs": savedPlanRaw });
@@ -96,17 +96,17 @@ test("a shared URL matching the saved plan preserves raw storage and resumes on 
 
   assert.equal(state.skipPersistence, true);
   assert.equal(state.overrideMatchesStoredValue, true);
-  assert.equal(state.isOverridePending, false);
+  assert.equal(state.isOverridePending, true);
   assert.equal(storage.getItem("fire-inputs"), savedPlanRaw);
 
   const pausedAfterEdit = shouldKeepPersistencePausedAfterChange(
     state.skipPersistence,
     state.isOverridePending,
   );
-  assert.equal(pausedAfterEdit, false);
+  assert.equal(pausedAfterEdit, true);
   assert.equal(
     persistStoredValue(storage, "fire-inputs", { ...savedPlan, assets: 1100 }, pausedAfterEdit),
-    true,
+    false,
   );
 });
 
