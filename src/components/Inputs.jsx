@@ -3,7 +3,7 @@ import { CURRENCIES, fmt, formatMoneyInput, moneyWanToTwd, parseMoneyInput } fro
 import { getAssumptionPresets } from "../utils/assumptionGuidance";
 import { DEFAULT_PLAN_END_AGE, getInputCompletion, getValidationAlert, validateInputsForDisplay } from "../utils/fireEngine";
 import AssumptionGuide from "./AssumptionGuide";
-import { Divider, NumInput, SecLabel, Slider } from "./SummaryCards";
+import { Divider, NumInput, Slider } from "./SummaryCards";
 
 const PRESETS = {
   retPre: getAssumptionPresets("retPre"),
@@ -51,6 +51,15 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [taxSettingsOpen, setTaxSettingsOpen] = useState(false);
   const inputRefs = useRef({});
+  const coreDialogRef = useRef(null);
+  const coreTitleRef = useRef(null);
+  const coreTriggerRef = useRef(null);
+  const openCoreInputs = () => {
+    if (!coreDialogRef.current?.open) {
+      coreDialogRef.current?.showModal();
+      coreTitleRef.current?.focus();
+    }
+  };
   const currency = res?.currency || CURRENCIES[inp.currencyCode] || CURRENCIES.TWD;
   const moneyPrefix = currency.symbol || currency.code;
   const completion = getInputCompletion(inp);
@@ -106,64 +115,101 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
       )}
 
       <Divider />
-      <SecLabel>核心試算</SecLabel>
-      <div className="age-grid">
-        <NumInput
-          id="age"
-          inputRef={setInputRef("age")}
-          label="目前年齡（歲）"
-          value={inp.age}
-          onChange={(v) => setInput("age", v)}
-          placeholder="例：45"
-          isMissing={ageMissing}
-          errorText={ageMissing ? "請填寫目前年齡" : ""}
-        />
-        <NumInput
-          id="retirement-age"
-          inputRef={setInputRef("retAge")}
-          label="退休年齡（歲）"
-          value={inp.retAge}
-          onChange={(v) => setInput("retAge", v)}
-          placeholder="例：55"
-          isMissing={retAgeMissing}
-          errorText={retAgeMissing ? "請填寫退休年齡" : ""}
-        />
-      </div>
-      <div className="money-grid">
-        <NumInput id="cash" inputRef={setInputRef("cash")} label="現金儲蓄（萬元）" isWan prefix={moneyPrefix} value={inp.cash} onChange={(v) => setInput("cash", v)} placeholder="例：500" formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={assetsMissing} />
-        <NumInput id="investments" label="投資總額（萬元）" isWan prefix={moneyPrefix} value={inp.investments} onChange={(v) => setInput("investments", v)} placeholder="例：2500" formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={assetsMissing} />
-      </div>
-      {assetsMissing && (
-        <div className="input-error input-group-error">請至少填寫現金儲蓄或投資總額其中一項</div>
-      )}
-      {(inp.cash > 0 || inp.investments > 0) && (
-        <div className="input-helper">
-          合計：{fmt(moneyWanToTwd(inp.cash, currency) + moneyWanToTwd(inp.investments, currency), currency)}
-        </div>
-      )}
-      <NumInput id="expenses" inputRef={setInputRef("expenses")} label="退休生活費（年，現值，萬元）" isWan prefix={moneyPrefix} value={inp.expenses} onChange={(v) => setInput("expenses", v)} placeholder="例：100" formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={expensesMissing} errorText={expensesMissing ? "請填寫退休後每年生活費" : ""} />
-      {inp.expenses > 0 && (
-        <div className="input-helper">
-          以今日物價計算；試算會依每年 {inp.inf}% 通膨自動推估退休時生活費。
-        </div>
-      )}
-      <NumInput id="annual-contribution" label="退休前每年投入金額（萬元）" isWan prefix={moneyPrefix} value={inp.annualContrib} onChange={(v) => setInput("annualContrib", v)} placeholder="可填 0" formatValue={formatMoneyInput} parseValue={parseMoneyInput} />
-      <div className="input-helper">可先填 0；有定期投入時，試算會加入退休前資產。</div>
-
-      <button
-        type="button"
-        className="primary-cta"
-        disabled={hasBlockingValidation}
-        onClick={() => {
-          if (ready && res) {
-            onShowResults();
-            return;
-          }
-          focusFirstMissing();
-        }}
-      >
-        {hasBlockingValidation ? "請先修正輸入設定" : ready ? "查看退休試算結果" : completion.firstMissing ? `還需要：${completion.firstMissing.label}` : "完成核心資料後試算"}
+      <button type="button" ref={coreTriggerRef} className="primary-cta" onClick={openCoreInputs}>
+        核心輸入試算
       </button>
+
+      <dialog
+        ref={coreDialogRef}
+        className="core-input-dialog"
+        aria-labelledby="core-input-dialog-title"
+        onClose={() => coreTriggerRef.current?.focus({ preventScroll: true })}
+      >
+        <header className="core-input-dialog-header">
+          <h2 id="core-input-dialog-title" ref={coreTitleRef} tabIndex="-1">核心輸入試算</h2>
+          <button type="button" className="core-input-close" onClick={() => coreDialogRef.current?.close()}>關閉</button>
+        </header>
+        <div className="core-input-dialog-body">
+          <details className="core-input-help">
+            <summary>需要填寫引導？</summary>
+            <p>填目前與預計退休的年齡。現金或投資至少填一項；退休生活費填每年、以今日物價估算。退休前不再投入可填 0。</p>
+          </details>
+          <fieldset className="core-input-group">
+            <legend>年齡</legend>
+            <div className="age-grid">
+              <NumInput
+                id="age"
+                inputRef={setInputRef("age")}
+                label="目前年齡（歲）"
+                value={inp.age}
+                onChange={(v) => setInput("age", v)}
+                placeholder="例：45"
+                isMissing={ageMissing}
+                errorText={ageMissing ? "請填寫目前年齡" : ""}
+              />
+              <NumInput
+                id="retirement-age"
+                inputRef={setInputRef("retAge")}
+                label="退休年齡（歲）"
+                value={inp.retAge}
+                onChange={(v) => setInput("retAge", v)}
+                placeholder="例：55"
+                isMissing={retAgeMissing}
+                errorText={retAgeMissing ? "請填寫退休年齡" : ""}
+              />
+            </div>
+          </fieldset>
+          <fieldset className="core-input-group">
+            <legend>目前資產</legend>
+            <div className="money-grid">
+              <NumInput id="cash" inputRef={setInputRef("cash")} label="現金儲蓄（萬元）" isWan prefix={moneyPrefix} value={inp.cash} onChange={(v) => setInput("cash", v)} placeholder="例：500" formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={assetsMissing} />
+              <NumInput id="investments" label="投資總額（萬元）" isWan prefix={moneyPrefix} value={inp.investments} onChange={(v) => setInput("investments", v)} placeholder="例：2500" formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={assetsMissing} />
+            </div>
+            {assetsMissing && (
+              <div className="input-error input-group-error">請至少填寫現金儲蓄或投資總額其中一項</div>
+            )}
+            {(inp.cash > 0 || inp.investments > 0) && (
+              <div className="input-helper">
+                合計：{fmt(moneyWanToTwd(inp.cash, currency) + moneyWanToTwd(inp.investments, currency), currency)}
+              </div>
+            )}
+          </fieldset>
+          <fieldset className="core-input-group">
+            <legend>退休現金流</legend>
+            <NumInput id="expenses" inputRef={setInputRef("expenses")} label="退休生活費（年，現值，萬元）" isWan prefix={moneyPrefix} value={inp.expenses} onChange={(v) => setInput("expenses", v)} placeholder="例：100" formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={expensesMissing} errorText={expensesMissing ? "請填寫退休後每年生活費" : ""} />
+            {inp.expenses > 0 && (
+              <div className="input-helper">
+                以今日物價計算；試算會依每年 {inp.inf}% 通膨自動推估退休時生活費。
+              </div>
+            )}
+            <NumInput id="annual-contribution" label="退休前每年投入金額（萬元）" isWan prefix={moneyPrefix} value={inp.annualContrib} onChange={(v) => setInput("annualContrib", v)} placeholder="可填 0" formatValue={formatMoneyInput} parseValue={parseMoneyInput} />
+            <div className="input-helper">可先填 0；有定期投入時，試算會加入退休前資產。</div>
+          </fieldset>
+          {shouldShowValidation && (
+            <div className={`validation-alert ${validationAlert.alertType}`}>
+              <strong>{validationAlert.statusText}</strong>
+              <ul>{validationAlert.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
+            </div>
+          )}
+        </div>
+        <footer className="core-input-dialog-footer">
+          <button
+            type="button"
+            className="primary-cta"
+            disabled={hasBlockingValidation}
+            onClick={() => {
+              if (ready && res) {
+                coreDialogRef.current?.close();
+                onShowResults();
+                return;
+              }
+              focusFirstMissing();
+            }}
+          >
+            {hasBlockingValidation ? "請先修正輸入設定" : ready ? "查看退休試算結果" : completion.firstMissing ? `還需要：${completion.firstMissing.label}` : "完成核心資料後試算"}
+          </button>
+        </footer>
+      </dialog>
 
       <details className="advanced-panel" open={advancedOpen} onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}>
         <summary>進階設定</summary>
