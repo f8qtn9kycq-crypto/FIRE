@@ -47,8 +47,7 @@ export function resolveInitialStorageState({
     skipPersistence,
     isOverridePending:
       skipPersistence &&
-      requireExplicitOverridePersistence &&
-      !overrideMatchesStoredValue,
+      requireExplicitOverridePersistence,
     hasStoredValue,
     overrideMatchesStoredValue,
   };

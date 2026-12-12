@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import FAQ from "./components/FAQ";
 import Inputs from "./components/Inputs";
 import FormulaGuide from "./components/FormulaGuide";
@@ -17,9 +17,9 @@ import {
   isReady,
   normalizeInputs,
   parseInputsFromSearch,
-  serializeInputsToSearch,
 } from "./utils/fireEngine";
 import { getPlannerViewAction, PLANNER_VIEWS, transitionPlannerView } from "./utils/plannerView";
+import { buildPlanUrl, cleanPlanUrl } from "./utils/planUrl";
 import { getPlanStory } from "./utils/decisionStory";
 
 export default function App() {
@@ -37,7 +37,6 @@ export default function App() {
     if (typeof window === "undefined") return false;
     return new URLSearchParams(window.location.search).get("blank") === "1";
   }, []);
-  const [isResetState, setIsResetState] = useState(urlIsBlank);
   const [sharedSaveError, setSharedSaveError] = useState("");
   const [
     inp,
@@ -57,13 +56,10 @@ export default function App() {
   const story = useMemo(() => getPlanStory(res), [res]);
   const retirementLabel = inp.retAge <= inp.age ? "已退休模式" : `${inp.retAge || "未設定"}歲退休`;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (typeof window === "undefined") return;
-
-    const query = isResetState ? "blank=1" : serializeInputsToSearch(inp);
-    const nextUrl = `${window.location.pathname}?${query}`;
-    window.history.replaceState({}, "", nextUrl);
-  }, [inp, isResetState]);
+    window.history.replaceState(window.history.state, "", cleanPlanUrl(window.location));
+  }, []);
 
   const resetInputs = () => {
     if (typeof window === "undefined") return;
@@ -72,12 +68,12 @@ export default function App() {
 
     clearStoredInputs();
     setSharedSaveError("");
-    setIsResetState(true);
+    window.history.replaceState(window.history.state, "", buildPlanUrl(window.location, true));
   };
 
   const setInput = (key, value) => {
     setSharedSaveError("");
-    setIsResetState(false);
+    window.history.replaceState(window.history.state, "", buildPlanUrl(window.location));
     if (typeof key === "object") {
       setInp((prev) => ({ ...prev, ...key }));
       return;
