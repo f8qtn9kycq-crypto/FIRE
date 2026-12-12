@@ -1971,7 +1971,12 @@ money-grid,
 }
 
 .core-input-dialog[open] { display: flex; flex-direction: column; }
-.core-input-dialog::backdrop { background: rgb(0 0 0 / 64%); }
+.core-input-dialog::backdrop,
+.fire-message-dialog::backdrop {
+  background: rgb(12 12 12 / 72%);
+  -webkit-backdrop-filter: grayscale(1);
+  backdrop-filter: grayscale(1);
+}
 body:has(.core-input-dialog[open]) { overflow: hidden; }
 
 .core-input-dialog-header,
