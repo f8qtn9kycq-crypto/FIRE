@@ -39,6 +39,9 @@ export default function App() {
   const [activePage, setActivePage] = useState("calculator");
   const inputHeadingRef = useRef(null);
   const resultHeadingRef = useRef(null);
+  const resetConfirmRef = useRef(null);
+  const resetTriggerRef = useRef(null);
+  const cancelResetRef = useRef(null);
   const urlInputs = useMemo(() => {
     if (typeof window === "undefined") return null;
     return resetDemo ? RESET_DEMO_VALUES : parseInputsFromSearch(window.location.search);
@@ -75,9 +78,15 @@ export default function App() {
 
   const resetInputs = () => {
     if (typeof window === "undefined") return;
-    const confirmed = window.confirm("確定要清除目前的退休規劃資料嗎？清除後將回到空白試算。");
-    if (!confirmed) return;
+    if (resetDemo) {
+      resetConfirmRef.current?.showModal();
+      cancelResetRef.current?.focus();
+      return;
+    }
+    if (window.confirm("確定要清除目前的退休規劃資料嗎？清除後將回到空白試算。")) performReset();
+  };
 
+  const performReset = () => {
     clearStoredInputs();
     setSharedSaveError("");
     if (resetDemo) {
@@ -193,7 +202,7 @@ export default function App() {
           </div>
           <div className="header-actions">
             {resetDemo
-              ? <button type="button" className="header-action-button" onClick={resetInputs}>重設</button>
+              ? <button type="button" ref={resetTriggerRef} className="header-action-button" onClick={resetInputs}>重設</button>
               : <PlanActions onReset={resetInputs} />}
             <button type="button" className="header-action-button" aria-label="常見問題" title="常見問題" onClick={() => setActivePage("faq")}>
               <span className="header-action-icon" aria-hidden="true">
@@ -223,6 +232,25 @@ export default function App() {
         </section>
       )}
 
+      {resetDemo && <dialog
+        ref={resetConfirmRef}
+        className="fire-message-dialog"
+        aria-labelledby="fire-reset-message-title"
+        onClose={() => {
+          if (!resetConfirmRef.current?.returnValue) resetTriggerRef.current?.focus({ preventScroll: true });
+          if (resetConfirmRef.current) resetConfirmRef.current.returnValue = "";
+        }}
+      >
+        <h2 id="fire-reset-message-title">重設試算？</h2>
+        <p>清除這次的示範數字，回到空白試算。</p>
+        <div className="fire-message-actions">
+          <button type="button" ref={cancelResetRef} className="secondary-cta" onClick={() => resetConfirmRef.current?.close()}>取消</button>
+          <button type="button" className="primary-cta" onClick={() => {
+            resetConfirmRef.current?.close("confirmed");
+            performReset();
+          }}>確認重設</button>
+        </div>
+      </dialog>}
       <main className="app-content">
         {resetDemo
           ? <p className="shared-plan-notice" role="note">重設 Demo {RESET_DEMO_LABELS[resetDemo]}・僅用合成資料，不讀寫本機方案。按重設體驗，重新整理可重試。</p>
