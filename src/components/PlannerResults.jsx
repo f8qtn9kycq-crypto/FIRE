@@ -10,7 +10,20 @@ export default function PlannerResults({
   panels,
   onAdjustPlan,
   headingRef,
+  emptyRecovery,
 }) {
+  if (emptyRecovery) return (
+    <section className="planner-results" aria-labelledby="planner-results-title">
+      <header className="planner-results-header">
+        <div>
+          <div className="planner-results-kicker">退休試算結果</div>
+          <h1 id="planner-results-title" ref={headingRef} tabIndex="-1">目前沒有試算結果</h1>
+          <p>完成核心欄位，就能重新試算。</p>
+        </div>
+      </header>
+      <button type="button" className="primary-cta" onClick={emptyRecovery}>開始輸入</button>
+    </section>
+  );
   return (
     <section className="planner-results" aria-labelledby="planner-results-title">
       <header className="planner-results-header">

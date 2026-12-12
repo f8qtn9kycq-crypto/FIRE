@@ -22,10 +22,11 @@ export function useLocalStorage(key, initialValue, options = {}) {
     normalize = (value) => value,
     persistOverride = true,
     requireExplicitOverridePersistence = false,
+    ephemeral = false,
   } = options;
   const [initialState] = useState(() =>
     resolveInitialStorageState({
-      storage: getBrowserStorage(),
+      storage: ephemeral ? null : getBrowserStorage(),
       key,
       initialValue,
       overrideValue,
@@ -40,11 +41,11 @@ export function useLocalStorage(key, initialValue, options = {}) {
 
   useEffect(() => {
     try {
-      persistStoredValue(getBrowserStorage(), key, value, skipPersistence);
+      persistStoredValue(ephemeral ? null : getBrowserStorage(), key, value, skipPersistence);
     } catch {
       // Ignore storage errors in private browsing or restricted environments.
     }
-  }, [key, skipPersistence, value]);
+  }, [ephemeral, key, skipPersistence, value]);
 
   const updateValue = (nextValue) => {
     setSkipPersistence((current) =>
@@ -55,7 +56,7 @@ export function useLocalStorage(key, initialValue, options = {}) {
 
   const persistCurrentValue = () => {
     try {
-      const didPersist = persistStoredValue(getBrowserStorage(), key, value);
+      const didPersist = persistStoredValue(ephemeral ? null : getBrowserStorage(), key, value);
       if (!didPersist) return false;
 
       setIsOverridePending(false);
@@ -69,7 +70,7 @@ export function useLocalStorage(key, initialValue, options = {}) {
   const replacePersistedValue = (nextValue) => {
     try {
       const normalizedValue = normalize(nextValue);
-      if (!persistStoredValue(getBrowserStorage(), key, normalizedValue)) return false;
+      if (!persistStoredValue(ephemeral ? null : getBrowserStorage(), key, normalizedValue)) return false;
       setValue(normalizedValue);
       setIsOverridePending(false);
       setSkipPersistence(false);
@@ -81,7 +82,7 @@ export function useLocalStorage(key, initialValue, options = {}) {
 
   const clearValue = () => {
     try {
-      clearStoredValue(getBrowserStorage(), key);
+      clearStoredValue(ephemeral ? null : getBrowserStorage(), key);
     } catch {
       // Ignore storage errors in private browsing or restricted environments.
     }

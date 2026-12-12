@@ -47,7 +47,7 @@ function CoreInputProgress({ inp }) {
   );
 }
 
-export default function Inputs({ inp, setInput, ready, res, onShowResults, headingRef }) {
+export default function Inputs({ inp, setInput, ready, res, onShowResults, headingRef, openCoreRequest = 0 }) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [taxSettingsOpen, setTaxSettingsOpen] = useState(false);
   const inputRefs = useRef({});
@@ -60,6 +60,10 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
       coreTitleRef.current?.focus();
     }
   };
+  useEffect(() => {
+    if (openCoreRequest > 0) openCoreInputs();
+  }, [openCoreRequest]);
+
   const currency = res?.currency || CURRENCIES[inp.currencyCode] || CURRENCIES.TWD;
   const moneyPrefix = currency.symbol || currency.code;
   const completion = getInputCompletion(inp);

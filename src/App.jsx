@@ -23,16 +23,25 @@ import { getPlannerViewAction, PLANNER_VIEWS, transitionPlannerView } from "./ut
 import { buildPlanUrl, cleanPlanUrl } from "./utils/planUrl";
 import { getPlanStory } from "./utils/decisionStory";
 
+const RESET_DEMO_LABELS = { a: "A｜留在結果", b: "B｜回到規劃", c: "C｜直接開視窗" };
+const RESET_DEMO_VALUES = Object.freeze({ ...initialInputs, age: 38, retAge: 61, cash: 64, investments: 812, expenses: 47, annualContrib: 0 });
+
 export default function App() {
   const t = zhTW;
-  const [tab, setTab] = useState(0);
-  const [viewMode, setViewMode] = useState(PLANNER_VIEWS.INPUT);
+  const [resetDemo] = useState(() => {
+    if (typeof window === "undefined") return null;
+    const choice = new URLSearchParams(window.location.search).get("reset-demo");
+    return Object.hasOwn(RESET_DEMO_LABELS, choice) ? choice : null;
+  });
+  const [tab, setTab] = useState(resetDemo ? 1 : 0);
+  const [viewMode, setViewMode] = useState(resetDemo ? PLANNER_VIEWS.RESULT : PLANNER_VIEWS.INPUT);
+  const [openCoreRequest, setOpenCoreRequest] = useState(0);
   const [activePage, setActivePage] = useState("calculator");
   const inputHeadingRef = useRef(null);
   const resultHeadingRef = useRef(null);
   const urlInputs = useMemo(() => {
     if (typeof window === "undefined") return null;
-    return parseInputsFromSearch(window.location.search);
+    return resetDemo ? RESET_DEMO_VALUES : parseInputsFromSearch(window.location.search);
   }, []);
   const urlIsBlank = useMemo(() => {
     if (typeof window === "undefined") return false;
@@ -50,17 +59,18 @@ export default function App() {
     overrideValue: urlInputs,
     normalize: normalizeInputs,
     persistOverride: false,
-    requireExplicitOverridePersistence: !urlIsBlank,
+    requireExplicitOverridePersistence: !resetDemo && !urlIsBlank,
+    ephemeral: Boolean(resetDemo),
   });
 
   const ready = useMemo(() => isReady(inp), [inp]);
   const res = useMemo(() => calculateResults(inp), [inp]);
   const story = useMemo(() => getPlanStory(res), [res]);
-  const retirementLabel = inp.retAge <= inp.age ? "已退休模式" : `${inp.retAge || "未設定"}歲退休`;
+  const retirementLabel = resetDemo && !ready ? "尚未填寫核心資料" : inp.retAge <= inp.age ? "已退休模式" : `${inp.retAge || "未設定"}歲退休`;
 
   useLayoutEffect(() => {
     if (typeof window === "undefined") return;
-    window.history.replaceState(window.history.state, "", cleanPlanUrl(window.location));
+    if (!resetDemo) window.history.replaceState(window.history.state, "", cleanPlanUrl(window.location));
   }, []);
 
   const resetInputs = () => {
@@ -70,12 +80,26 @@ export default function App() {
 
     clearStoredInputs();
     setSharedSaveError("");
+    if (resetDemo) {
+      if (resetDemo === "a") {
+        setViewMode(PLANNER_VIEWS.RESULT);
+        setTab(1);
+        setOpenCoreRequest(0);
+        focusViewHeading(resultHeadingRef);
+      } else {
+        setViewMode(PLANNER_VIEWS.INPUT);
+        setTab(0);
+        if (resetDemo === "c") setOpenCoreRequest(request => request + 1);
+        else focusViewHeading(inputHeadingRef);
+      }
+      return;
+    }
     window.history.replaceState(window.history.state, "", buildPlanUrl(window.location, true));
   };
 
   const setInput = (key, value) => {
     setSharedSaveError("");
-    window.history.replaceState(window.history.state, "", buildPlanUrl(window.location));
+    if (!resetDemo) window.history.replaceState(window.history.state, "", buildPlanUrl(window.location));
     if (typeof key === "object") {
       setInp((prev) => ({ ...prev, ...key }));
       return;
@@ -124,6 +148,7 @@ export default function App() {
     const nextView = transitionPlannerView(viewMode, ready && Boolean(res));
     if (nextView !== PLANNER_VIEWS.RESULT) return;
     setTab(1);
+    setOpenCoreRequest(0);
     setViewMode(nextView);
     focusViewHeading(resultHeadingRef);
   };
@@ -132,6 +157,13 @@ export default function App() {
     setTab(0);
     setViewMode(PLANNER_VIEWS.INPUT);
     focusViewHeading(inputHeadingRef);
+  };
+
+  const emptyRecovery = resetDemo === "a" && !ready && viewMode === PLANNER_VIEWS.RESULT;
+  const openFromEmptyResult = () => {
+    setTab(0);
+    setViewMode(PLANNER_VIEWS.INPUT);
+    setOpenCoreRequest(request => request + 1);
   };
 
   const panels = [
@@ -160,7 +192,9 @@ export default function App() {
             <div className="app-title">{t.title}</div>
           </div>
           <div className="header-actions">
-            <PlanActions onReset={resetInputs} />
+            {resetDemo
+              ? <button type="button" className="header-action-button" onClick={resetInputs}>重設</button>
+              : <PlanActions onReset={resetInputs} />}
             <button type="button" className="header-action-button" aria-label="常見問題" title="常見問題" onClick={() => setActivePage("faq")}>
               <span className="header-action-icon" aria-hidden="true">
                 <UtilityIcon name="help" />
@@ -190,7 +224,9 @@ export default function App() {
       )}
 
       <main className="app-content">
-        <PlanTransfer inputs={inp} onImport={importPlan} />
+        {resetDemo
+          ? <p className="shared-plan-notice" role="note">重設 Demo {RESET_DEMO_LABELS[resetDemo]}・僅用合成資料，不讀寫本機方案。按重設體驗，重新整理可重試。</p>
+          : <PlanTransfer inputs={inp} onImport={importPlan} />}
         {viewMode === PLANNER_VIEWS.INPUT ? (
           <Inputs
             inp={inp}
@@ -199,6 +235,7 @@ export default function App() {
             res={res}
             onShowResults={showResults}
             headingRef={inputHeadingRef}
+            openCoreRequest={openCoreRequest}
           />
         ) : (
           <PlannerResults
@@ -211,10 +248,11 @@ export default function App() {
             panels={panels}
             onAdjustPlan={adjustPlan}
             headingRef={resultHeadingRef}
+            emptyRecovery={emptyRecovery ? openFromEmptyResult : null}
           />
         )}
       </main>
-      <div className={`sticky-summary ${ready && res ? "is-ready" : ""}`}>
+      {!emptyRecovery && <div className={`sticky-summary ${ready && res ? "is-ready" : ""}`}>
         <div>
           <div className={`sticky-status ${story.tone}`}>{story.tone === "neutral" ? retirementLabel : story.status}</div>
           <div className="sticky-metrics">
@@ -228,7 +266,7 @@ export default function App() {
         >
           {stickyAction.label}
         </button>
-      </div>
+      </div>}
     </div>
   );
 }
