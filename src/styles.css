@@ -1991,13 +1991,22 @@ body:has(.core-input-dialog[open]) { overflow: hidden; }
 .core-input-dialog-header h2 { margin: 0; font-size: 1.15rem; }
 .core-input-close {
   flex: 0 0 auto;
-  border: 1px solid #695836;
-  border-radius: 8px;
+  border: 0;
   background: transparent;
+  box-shadow: none;
   color: inherit;
-  padding: 0 12px;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
   cursor: pointer;
 }
+.core-input-close:focus-visible {
+  outline: 2px solid #d6b677;
+  outline-offset: 2px;
+}
+
 .core-input-dialog-body {
   min-height: 0;
   padding: 8px 16px;
