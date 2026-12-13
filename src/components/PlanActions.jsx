@@ -58,7 +58,7 @@ export default function PlanActions({ onReset }) {
               title={t.close}
               onClick={() => setShareOpen(false)}
             >
-              <UtilityIcon name="close" />
+              <UtilityIcon name="closeBare" />
             </button>
           </div>
           <p className="share-privacy-note">

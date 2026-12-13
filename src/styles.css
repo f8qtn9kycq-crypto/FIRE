@@ -426,27 +426,13 @@ select:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  position: relative;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
   appearance: none;
   -webkit-appearance: none;
-  color: #9b9890 !important;
-}
-
-.share-close-button::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border: 1px solid #2e2c28;
-  border-radius: 50%;
-  background: #1a1916;
-}
-
-.share-close-button .utility-icon-svg {
-  position: relative;
-  z-index: 1;
+  color: #e8e4dc !important;
+  box-shadow: none;
 }
 
 .utility-icon-svg {
@@ -2002,6 +1988,7 @@ body:has(.core-input-dialog[open]) { overflow: hidden; }
   padding: 0;
   cursor: pointer;
 }
+.share-close-button:focus-visible,
 .core-input-close:focus-visible {
   outline: 2px solid #d6b677;
   outline-offset: 2px;
