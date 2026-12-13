@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
@@ -47,4 +47,22 @@ test('COMMENTED 不解除 requested changes，APPROVED 或 DISMISSED 才解除�
 test('Project gate 的查詢保留分頁與 latest 篩選', () => {
   assert.match(source, /check-runs\?per_page=100&filter=latest" --paginate --slurp/);
   assert.match(source, /reviews\?per_page=100" --paginate --slurp/);
+});
+
+test('FIRE main retains Build checks without publishing GitHub Pages', () => {
+  const dir = new URL('../.github/workflows/', import.meta.url);
+  const build = readFileSync(new URL('build.yml', dir), 'utf8');
+  const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  assert.match(build, /name: Build/);
+  assert.match(build, /\n  build:\n/);
+  assert.match(build, /pull_request:/);
+  assert.match(build, /- main/);
+  assert.match(build, /run: npm test/);
+  assert.match(build, /run: npm run build -- --base=\//);
+  assert.match(build, /run: npm run build\n/);
+  assert.equal(vercel.buildCommand, 'npm run test:app && npm run build -- --base=/');
+  for (const file of readdirSync(dir).filter(name => /\.ya?ml$/i.test(name))) {
+    const workflow = readFileSync(new URL(file, dir), 'utf8');
+    assert.doesNotMatch(workflow, /actions\/(?:deploy-pages|upload-pages-artifact)|pages:\s*write/, file);
+  }
 });
