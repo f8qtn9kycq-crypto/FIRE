@@ -37,7 +37,7 @@ export default {
   share: {
     title: "分享試算入口",
     description: "連結不含你的方案或財務數字。對方開啟後，會使用自己裝置上的規劃。",
-    entry: "複製試算入口",
+    entry: "複製試算連結",
     entryNote: "不包含目前方案",
     blank: "複製空白試算入口",
     blankNote: "讓對方從零開始填寫",
