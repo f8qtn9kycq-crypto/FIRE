@@ -2013,3 +2013,35 @@ body:has(.core-input-dialog[open]) { overflow: hidden; }
 .core-input-help { color: #e8e4dc; font-size: .82rem; }
 .core-input-help summary { width: fit-content; min-height: 44px; align-content: center; cursor: pointer; }
 .core-input-help p { margin: 0 0 8px; }
+
+
+@media (max-width: 600px) {
+  .core-input-dialog-header,
+  .core-input-dialog-footer { padding: 6px 12px; }
+
+  .core-input-close,
+  .core-input-dialog-footer .primary-cta { min-height: 44px; }
+
+  .core-input-dialog-body { padding: 4px 12px 8px; }
+
+  .core-input-dialog .age-grid,
+  .core-input-dialog .money-grid,
+  .core-input-cashflow-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 0;
+  }
+
+  .core-input-group { margin: 5px 0; }
+  .core-input-group .num-input-block { min-width: 0; margin-bottom: 0; }
+  .core-input-group .num-input-label { margin-bottom: 4px; overflow-wrap: anywhere; }
+  .core-input-cashflow-grid .num-input-label { min-height: 2.75em; }
+  .core-input-group .num-input-wrapper,
+  .core-input-group .num-input-control { min-height: 44px; }
+  .core-input-group .num-input-control { padding: 6px; font-size: 16px; }
+  .core-input-group .num-input-prefix,
+  .core-input-group .num-input-suffix { min-width: 0; padding-inline: 5px; }
+  .core-input-group .input-helper,
+  .core-input-group .input-group-error { margin: 4px 0 0; overflow-wrap: anywhere; }
+}
