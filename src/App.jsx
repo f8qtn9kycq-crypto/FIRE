@@ -30,6 +30,9 @@ export default function App() {
   const [activePage, setActivePage] = useState("calculator");
   const inputHeadingRef = useRef(null);
   const resultHeadingRef = useRef(null);
+  const resetDialogRef = useRef(null);
+  const resetTriggerRef = useRef(null);
+  const cancelResetRef = useRef(null);
   const urlInputs = useMemo(() => {
     if (typeof window === "undefined") return null;
     return parseInputsFromSearch(window.location.search);
@@ -63,14 +66,26 @@ export default function App() {
     window.history.replaceState(window.history.state, "", cleanPlanUrl(window.location));
   }, []);
 
-  const resetInputs = () => {
-    if (typeof window === "undefined") return;
-    const confirmed = window.confirm("確定要清除目前的退休規劃資料嗎？清除後將回到空白試算。");
-    if (!confirmed) return;
+  const openResetDialog = (event) => {
+    const dialog = resetDialogRef.current;
+    if (!dialog || dialog.open) return;
+    resetTriggerRef.current = event.currentTarget;
+    dialog.returnValue = "";
+    dialog.showModal();
+    cancelResetRef.current?.focus();
+  };
+
+  const handleResetClose = () => {
+    const confirmed = resetDialogRef.current?.returnValue === "confirmed";
+    if (!confirmed) {
+      resetTriggerRef.current?.focus({ preventScroll: true });
+      return;
+    }
 
     clearStoredInputs();
     setSharedSaveError("");
     window.history.replaceState(window.history.state, "", buildPlanUrl(window.location, true));
+    adjustPlan();
   };
 
   const setInput = (key, value) => {
@@ -160,7 +175,7 @@ export default function App() {
             <div className="app-title">{t.title}</div>
           </div>
           <div className="header-actions">
-            <PlanActions onReset={resetInputs} />
+            <PlanActions onReset={openResetDialog} />
             <button type="button" className="header-action-button" aria-label="常見問題" title="常見問題" onClick={() => setActivePage("faq")}>
               <span className="header-action-icon" aria-hidden="true">
                 <UtilityIcon name="help" />
@@ -189,6 +204,20 @@ export default function App() {
         </section>
       )}
 
+      <dialog
+        ref={resetDialogRef}
+        className="fire-message-dialog"
+        aria-labelledby="reset-title"
+        aria-describedby="reset-description"
+        onClose={handleResetClose}
+      >
+        <h2 id="reset-title">重設試算？</h2>
+        <p id="reset-description">清除目前的退休規劃資料，回到空白試算。</p>
+        <div className="fire-message-actions">
+          <button type="button" ref={cancelResetRef} className="secondary-cta" onClick={() => resetDialogRef.current?.close()}>取消</button>
+          <button type="button" className="primary-cta" onClick={() => resetDialogRef.current?.close("confirmed")}>確認重設</button>
+        </div>
+      </dialog>
       <main className="app-content">
         <PlanTransfer inputs={inp} onImport={importPlan} />
         {viewMode === PLANNER_VIEWS.INPUT ? (
