@@ -1989,7 +1989,7 @@ body:has(.core-input-dialog[open]) { overflow: hidden; }
 @media (hover: hover) and (pointer: fine) {
   .share-close-button:hover,
   .core-input-close:hover {
-    background: rgb(255 255 255 / 12%) !important;
+    background: radial-gradient(circle closest-side, rgb(255 255 255 / 12%) 97%, transparent 100%) !important;
   }
 }
 .share-close-button:focus-visible,
