@@ -134,6 +134,7 @@ select:focus-visible {
 }
 
 .app-header-main {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -379,18 +380,15 @@ select:focus-visible {
 }
 
 .plan-actions {
-  position: relative;
   display: flex;
   gap: 8px;
 }
 
 .share-panel {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  position: absolute;
+  inset: calc(100% + 8px) 0 auto auto;
   z-index: 40;
-  width: min(320px, calc(100vw - 32px));
+  width: min(320px, 100%);
   max-height: calc(100vh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   overflow: auto;
   padding: 14px;
@@ -426,27 +424,13 @@ select:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  position: relative;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
   appearance: none;
   -webkit-appearance: none;
-  color: #9b9890 !important;
-}
-
-.share-close-button::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border: 1px solid #2e2c28;
-  border-radius: 50%;
-  background: #1a1916;
-}
-
-.share-close-button .utility-icon-svg {
-  position: relative;
-  z-index: 1;
+  color: #e8e4dc !important;
+  box-shadow: none;
 }
 
 .utility-icon-svg {
@@ -1991,13 +1975,23 @@ body:has(.core-input-dialog[open]) { overflow: hidden; }
 .core-input-dialog-header h2 { margin: 0; font-size: 1.15rem; }
 .core-input-close {
   flex: 0 0 auto;
-  border: 1px solid #695836;
-  border-radius: 8px;
+  border: 0;
   background: transparent;
+  box-shadow: none;
   color: inherit;
-  padding: 0 12px;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
   cursor: pointer;
 }
+.share-close-button:focus-visible,
+.core-input-close:focus-visible {
+  outline: 2px solid #d6b677;
+  outline-offset: 2px;
+}
+
 .core-input-dialog-body {
   min-height: 0;
   padding: 8px 16px;
@@ -2013,6 +2007,39 @@ body:has(.core-input-dialog[open]) { overflow: hidden; }
 .core-input-help { color: #e8e4dc; font-size: .82rem; }
 .core-input-help summary { width: fit-content; min-height: 44px; align-content: center; cursor: pointer; }
 .core-input-help p { margin: 0 0 8px; }
+
+
+@media (max-width: 600px) {
+  .core-input-dialog-header,
+  .core-input-dialog-footer { padding: 6px 12px; }
+
+  .core-input-close,
+  .core-input-dialog-footer .primary-cta { min-height: 44px; }
+
+  .core-input-dialog-body { padding: 4px 12px 8px; }
+
+  .core-input-dialog .age-grid,
+  .core-input-dialog .money-grid,
+  .core-input-cashflow-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 0;
+  }
+
+  .core-input-group { margin: 5px 0; }
+  .core-input-group .num-input-block { min-width: 0; margin-bottom: 0; }
+  .core-input-group .num-input-label { margin-bottom: 4px; overflow-wrap: anywhere; }
+  .core-input-cashflow-grid .num-input-label { min-height: 2.75em; }
+  .core-input-group .num-input-wrapper,
+  .core-input-group .num-input-control { min-height: 44px; }
+  .core-input-group .num-input-control { padding: 6px; font-size: 16px; }
+  .core-input-group .num-input-prefix,
+  .core-input-group .num-input-suffix { min-width: 0; padding-inline: 5px; }
+  .core-input-group .input-helper,
+  .core-input-group .input-group-error { margin: 4px 0 0; overflow-wrap: anywhere; }
+}
+
 .fire-message-dialog {
   width: min(26rem, calc(100% - 24px));
   max-width: none;

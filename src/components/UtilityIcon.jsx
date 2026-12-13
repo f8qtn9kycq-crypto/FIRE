@@ -22,6 +22,7 @@ const ICON_PATHS = {
       <path d="m9 9 6 6m0-6-6 6" />
     </>
   ),
+  closeBare: <path d="m6 6 12 12m0-12L6 18" />,
   calculatorBack: (
     <>
       <circle cx="12" cy="12" r="8.5" />

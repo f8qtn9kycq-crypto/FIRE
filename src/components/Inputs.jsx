@@ -3,6 +3,7 @@ import { CURRENCIES, fmt, formatMoneyInput, moneyWanToTwd, parseMoneyInput } fro
 import { getAssumptionPresets } from "../utils/assumptionGuidance";
 import { DEFAULT_PLAN_END_AGE, getInputCompletion, getValidationAlert, validateInputsForDisplay } from "../utils/fireEngine";
 import AssumptionGuide from "./AssumptionGuide";
+import UtilityIcon from "./UtilityIcon";
 import { Divider, NumInput, Slider } from "./SummaryCards";
 
 const PRESETS = {
@@ -127,7 +128,9 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
       >
         <header className="core-input-dialog-header">
           <h2 id="core-input-dialog-title" ref={coreTitleRef} tabIndex="-1">核心輸入試算</h2>
-          <button type="button" className="core-input-close" onClick={() => coreDialogRef.current?.close()}>關閉</button>
+          <button type="button" className="core-input-close" aria-label="關閉" onClick={() => coreDialogRef.current?.close()}>
+            <UtilityIcon name="closeBare" />
+          </button>
         </header>
         <div className="core-input-dialog-body">
           <details className="core-input-help">
@@ -176,14 +179,20 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
           </fieldset>
           <fieldset className="core-input-group">
             <legend>退休現金流</legend>
-            <NumInput id="expenses" inputRef={setInputRef("expenses")} label="退休生活費（年，現值，萬元）" isWan prefix={moneyPrefix} value={inp.expenses} onChange={(v) => setInput("expenses", v)} placeholder="例：100" formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={expensesMissing} errorText={expensesMissing ? "請填寫退休後每年生活費" : ""} />
-            {inp.expenses > 0 && (
-              <div className="input-helper">
-                以今日物價計算；試算會依每年 {inp.inf}% 通膨自動推估退休時生活費。
+            <div className="core-input-cashflow-grid">
+              <div>
+                <NumInput id="expenses" inputRef={setInputRef("expenses")} label="退休生活費（年，現值，萬元）" isWan prefix={moneyPrefix} value={inp.expenses} onChange={(v) => setInput("expenses", v)} placeholder="例：100" formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={expensesMissing} errorText={expensesMissing ? "請填寫退休後每年生活費" : ""} />
+                {inp.expenses > 0 && (
+                  <div className="input-helper">
+                    以今日物價計算；試算會依每年 {inp.inf}% 通膨自動推估退休時生活費。
+                  </div>
+                )}
               </div>
-            )}
-            <NumInput id="annual-contribution" label="退休前每年投入金額（萬元）" isWan prefix={moneyPrefix} value={inp.annualContrib} onChange={(v) => setInput("annualContrib", v)} placeholder="可填 0" formatValue={formatMoneyInput} parseValue={parseMoneyInput} />
-            <div className="input-helper">可先填 0；有定期投入時，試算會加入退休前資產。</div>
+              <div>
+                <NumInput id="annual-contribution" label="退休前每年投入金額（萬元）" isWan prefix={moneyPrefix} value={inp.annualContrib} onChange={(v) => setInput("annualContrib", v)} placeholder="可填 0" formatValue={formatMoneyInput} parseValue={parseMoneyInput} />
+                <div className="input-helper">可先填 0；有定期投入時，試算會加入退休前資產。</div>
+              </div>
+            </div>
           </fieldset>
           {shouldShowValidation && (
             <div className={`validation-alert ${validationAlert.alertType}`}>
