@@ -1995,9 +1995,18 @@ body:has(.core-input-dialog[open]) { overflow: hidden; }
   border-radius: 8px;
   background: transparent;
   color: inherit;
-  padding: 0 12px;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
   cursor: pointer;
 }
+.core-input-close:focus-visible {
+  outline: 2px solid #d6b677;
+  outline-offset: 2px;
+}
+
 .core-input-dialog-body {
   min-height: 0;
   padding: 8px 16px;

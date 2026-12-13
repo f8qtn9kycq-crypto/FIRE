@@ -3,6 +3,7 @@ import { CURRENCIES, fmt, formatMoneyInput, moneyWanToTwd, parseMoneyInput } fro
 import { getAssumptionPresets } from "../utils/assumptionGuidance";
 import { DEFAULT_PLAN_END_AGE, getInputCompletion, getValidationAlert, validateInputsForDisplay } from "../utils/fireEngine";
 import AssumptionGuide from "./AssumptionGuide";
+import UtilityIcon from "./UtilityIcon";
 import { Divider, NumInput, Slider } from "./SummaryCards";
 
 const PRESETS = {
@@ -127,7 +128,9 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
       >
         <header className="core-input-dialog-header">
           <h2 id="core-input-dialog-title" ref={coreTitleRef} tabIndex="-1">核心輸入試算</h2>
-          <button type="button" className="core-input-close" onClick={() => coreDialogRef.current?.close()}>關閉</button>
+          <button type="button" className="core-input-close" aria-label="關閉" onClick={() => coreDialogRef.current?.close()}>
+            <UtilityIcon name="close" />
+          </button>
         </header>
         <div className="core-input-dialog-body">
           <details className="core-input-help">
