@@ -22,13 +22,13 @@ export default function PlanActions({ onReset }) {
     closeShare();
   };
 
-  const copyShareUrl = async (kind) => {
-    const url = buildPlanUrl(window.location, kind === "blank");
+  const copyShareUrl = async () => {
+    const url = buildPlanUrl(window.location);
     if (!url) return;
 
     try {
       await navigator.clipboard.writeText(url);
-      setShareStatus(kind === "blank" ? t.blankCopied : t.copied);
+      setShareStatus(t.copied);
     } catch {
       window.prompt(t.prompt, url);
       setShareStatus(t.prepared);
@@ -72,13 +72,8 @@ export default function PlanActions({ onReset }) {
         <p className="share-privacy-note">
           {t.description}
         </p>
-        <button type="button" className="share-option" onClick={() => copyShareUrl("current")}>
+        <button type="button" className="share-option" onClick={copyShareUrl}>
           {t.entry}
-          <span>{t.entryNote}</span>
-        </button>
-        <button type="button" className="share-option" onClick={() => copyShareUrl("blank")}>
-          {t.blank}
-          <span>{t.blankNote}</span>
         </button>
         {shareStatus && <div className="share-status" role="status">{shareStatus}</div>}
       </section>
