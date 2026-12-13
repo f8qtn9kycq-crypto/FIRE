@@ -129,7 +129,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
         <header className="core-input-dialog-header">
           <h2 id="core-input-dialog-title" ref={coreTitleRef} tabIndex="-1">核心輸入試算</h2>
           <button type="button" className="core-input-close" aria-label="關閉" onClick={() => coreDialogRef.current?.close()}>
-            <UtilityIcon name="close" />
+            <UtilityIcon name="closeBare" />
           </button>
         </header>
         <div className="core-input-dialog-body">

@@ -1991,9 +1991,9 @@ body:has(.core-input-dialog[open]) { overflow: hidden; }
 .core-input-dialog-header h2 { margin: 0; font-size: 1.15rem; }
 .core-input-close {
   flex: 0 0 auto;
-  border: 1px solid #695836;
-  border-radius: 8px;
+  border: 0;
   background: transparent;
+  box-shadow: none;
   color: inherit;
   display: grid;
   place-items: center;
