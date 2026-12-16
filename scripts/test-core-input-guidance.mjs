@@ -24,7 +24,16 @@ async function open(page, target = url) {
 }
 async function assertStep(dialog, number, visible = 2) {
   if (visible === 2) {
-    await dialog.getByRole("heading", { name: new RegExp(`第 ${number} 步，共 3 步`) }).waitFor();
+    const label = ["年齡", "目前資產", "退休現金流"][number - 1];
+    const heading = dialog.getByRole("heading", { name: new RegExp(`${label} 第 ${number} 步，共 3 步`) });
+    await heading.waitFor();
+    assert.equal(await heading.locator(":scope > span").first().textContent(), label);
+    assert.equal(await heading.locator(".core-input-guide-progress").textContent(), `${number}/3`);
+    assert.equal(await heading.locator(".core-input-guide-progress").getAttribute("aria-hidden"), "true");
+    const group = dialog.getByRole("group", { name: label, exact: true });
+    const legend = group.locator(":scope > legend");
+    assert.equal(await legend.textContent(), label);
+    assert.equal(await legend.evaluate(el => getComputedStyle(el).clipPath), "inset(50%)");
     assert.equal(await dialog.getByRole("button", { name: /顯示全部欄位|需要填寫引導/ }).count(), 0);
   }
   assert.equal(await dialog.locator("input:visible").count(), visible);
