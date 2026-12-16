@@ -27,6 +27,10 @@ const PROGRESS_COMPARISONS = [
   ["A", "A 標頭"],
   ["B", "B 按鈕上方"],
   ["C", "C 流程列"],
+  ["D", "D 步驟圓點"],
+  ["E", "E 狀態文字"],
+  ["F", "F 可回已完成步驟"],
+  ["G", "G 按鈕說出下一步"],
 ];
 
 export default function App() {

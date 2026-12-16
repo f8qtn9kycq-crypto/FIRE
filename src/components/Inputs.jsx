@@ -12,6 +12,9 @@ const CORE_INPUT_STEPS = [
   { label: "退休現金流", fields: ["expenses"] },
 ];
 
+const SHORT_STEP_NAMES = ["年齡", "資產", "現金流"];
+const NEXT_STEP_ACTIONS = ["下一步：填資產", "下一步：填現金流"];
+
 const PRESETS = {
   retPre: getAssumptionPresets("retPre"),
   retPost: getAssumptionPresets("retPost"),
@@ -62,6 +65,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
   const guideStepTitleRef = useRef(null);
   const coreBodyRef = useRef(null);
   const isFinalStep = guideStep === CORE_INPUT_STEPS.length - 1;
+  const stepState = (index) => index === guideStep ? "current" : index < guideStep ? "complete" : "upcoming";
   const showFieldErrors = guideAttempted;
   const inputRefs = useRef({});
   const coreDialogRef = useRef(null);
@@ -192,11 +196,42 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
         <div className="core-input-dialog-body" ref={coreBodyRef}>
           {progressDemo === "C" ? (
             <ol className="core-progress-demo-strip" aria-label="填寫步驟">
-              {["年齡", "資產", "現金流"].map((label, index) => (
+              {SHORT_STEP_NAMES.map((label, index) => (
                 <li key={label} ref={guideStep === index ? guideStepTitleRef : null} tabIndex={guideStep === index ? -1 : undefined} aria-current={guideStep === index ? "step" : undefined}>
                   {label}{guideStep === index && <span className="core-input-visually-hidden"> 第 {guideStep + 1} 步，共 {CORE_INPUT_STEPS.length} 步</span>}
                 </li>
               ))}
+            </ol>
+          ) : progressDemo === "D" ? (
+            <>
+              <ol className="core-progress-demo-nodes" aria-label="填寫步驟">
+                {SHORT_STEP_NAMES.map((label, index) => (
+                  <li key={label} ref={guideStep === index ? guideStepTitleRef : null} tabIndex={guideStep === index ? -1 : undefined} aria-current={guideStep === index ? "step" : undefined} data-step-state={stepState(index)}>
+                    <span aria-hidden="true">{index < guideStep ? "✓" : index + 1}</span>
+                    <span className="core-input-visually-hidden">{label}，{index < guideStep ? "已完成" : index > guideStep ? "接下來" : `第 ${guideStep + 1} 步，共 ${CORE_INPUT_STEPS.length} 步`}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="core-progress-demo-node-title" aria-hidden="true">{CORE_INPUT_STEPS[guideStep].label}</div>
+            </>
+          ) : progressDemo === "E" || progressDemo === "F" ? (
+            <ol className="core-progress-demo-status" aria-label="填寫步驟">
+              {SHORT_STEP_NAMES.map((label, index) => {
+                const state = stepState(index);
+                const statusLabel = state === "complete" ? "已完成" : state === "current" ? "目前" : "接下來";
+                return (
+                  <li key={label} ref={guideStep === index ? guideStepTitleRef : null} tabIndex={guideStep === index ? -1 : undefined} aria-current={guideStep === index ? "step" : undefined} data-step-state={state}>
+                    {progressDemo === "F" && state === "complete" ? (
+                      <button type="button" onClick={() => goToGuideStep(index)} aria-label={`返回${label}（已完成）`}>
+                        <span aria-hidden="true">✓</span> {label}
+                      </button>
+                    ) : (
+                      <><small className={progressDemo === "F" ? "core-input-visually-hidden" : undefined}>{statusLabel} </small><strong>{label}</strong></>
+                    )}
+                    {state === "current" && <span className="core-input-visually-hidden"> 第 {guideStep + 1} 步，共 {CORE_INPUT_STEPS.length} 步</span>}
+                  </li>
+                );
+              })}
             </ol>
           ) : (
             <div className="core-input-guide-bar">
@@ -274,7 +309,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
         <footer className="core-input-dialog-footer is-guided">
           {progressDemo === "B" && (
             <div className="core-progress-demo-footer-progress" aria-hidden="true">
-              <div>{CORE_INPUT_STEPS.map((step, index) => <span key={step.label} data-filled={index <= guideStep} />)}</div>
+              <div>{CORE_INPUT_STEPS.map((step, index) => <span key={step.label} data-step-state={stepState(index)} />)}</div>
               <span>{guideStep + 1}/{CORE_INPUT_STEPS.length}</span>
             </div>
           )}
@@ -282,7 +317,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
             <button type="button" className="core-input-guide-link" onClick={() => goToGuideStep(guideStep - 1)}>上一步</button>
           )}
           <button type="button" className="primary-cta" disabled={isFinalStep && hasBlockingValidation} onClick={continueGuide}>
-            {!isFinalStep ? "下一步" : hasBlockingValidation ? "請先修正輸入設定" : "查看退休試算結果"}
+            {!isFinalStep ? (progressDemo === "G" ? NEXT_STEP_ACTIONS[guideStep] : "下一步") : hasBlockingValidation ? "請先修正輸入設定" : progressDemo === "G" ? "查看試算結果" : "查看退休試算結果"}
           </button>
         </footer>
       </dialog>
