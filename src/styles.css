@@ -2010,18 +2010,41 @@ body:has(.core-input-dialog[open]) { overflow: hidden; }
 
 .core-input-group { min-width: 0; margin: 10px 0; padding: 0; border: 0; }
 .core-input-group legend { padding: 0 0 5px; color: #c8a96e; font-weight: 800; }
-.core-input-guide-bar {
-  margin: 4px 0 0;
+.core-input-stepper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
 }
-.core-input-guide-bar h3 {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0;
-  font-size: .92rem;
+.core-input-stepper li { display: flex; justify-content: center; align-items: center; gap: 4px; min-width: 0; min-height: 36px; }
+.core-input-step-label { color: #9c9487; font-size: .78rem; line-height: 1.25; }
+.core-input-step-node {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: 21px;
+  min-height: 21px;
+  border: 1px solid #9c9487;
+  border-radius: 99px;
+  color: #9c9487;
+  font-size: .74rem;
+  font-variant-numeric: tabular-nums;
 }
-.core-input-guide-progress { color: #c8a96e; white-space: nowrap; }
+.core-input-stepper [data-step-state="complete"] .core-input-step-node { border-color: #9c9487; background: #9c9487; color: #17140e; }
+.core-input-stepper [data-step-state="current"] .core-input-step-node {
+  min-width: 34px;
+  min-height: 23px;
+  padding: 0 4px;
+  border: 2px solid #e2c48c;
+  outline: 1px solid #e2c48c;
+  outline-offset: 2px;
+  color: #e2c48c;
+  font-weight: 800;
+}
+.core-input-guide-bar h3 { margin: 0; font-size: 1.3rem; line-height: 1.25; font-weight: 800; color: #f4dcae; }
 .core-input-visually-hidden {
   position: absolute;
   width: 1px;

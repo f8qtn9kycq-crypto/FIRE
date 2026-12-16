@@ -186,11 +186,28 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
           </button>
         </header>
         <div className="core-input-dialog-body" ref={coreBodyRef}>
+          <ol className="core-input-stepper" role="list" aria-label="填寫步驟">
+            {["年齡", "資產", "現金流"].map((label, index) => {
+              const current = index === guideStep;
+              const completed = index < guideStep;
+              return (
+                <li key={label} aria-current={current ? "step" : undefined} data-step-state={current ? "current" : completed ? "complete" : "upcoming"}>
+                  <span className="core-input-step-node" aria-hidden="true">
+                    {current ? `${guideStep + 1}/${CORE_INPUT_STEPS.length}` : completed ? "✓" : index + 1}
+                  </span>
+                  {current ? (
+                    <span className="core-input-visually-hidden">{CORE_INPUT_STEPS[index].label}，第 {guideStep + 1} 步，共 {CORE_INPUT_STEPS.length} 步</span>
+                  ) : (
+                    <><span className="core-input-step-label">{label}</span><span className="core-input-visually-hidden">，{completed ? "已完成" : "接下來"}</span></>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
           <div className="core-input-guide-bar">
             <h3 ref={guideStepTitleRef} tabIndex="-1">
               <span>{CORE_INPUT_STEPS[guideStep].label}</span>
-              <span className="core-input-guide-progress" aria-hidden="true">{guideStep + 1}/{CORE_INPUT_STEPS.length}</span>
-              <span className="core-input-visually-hidden">第 {guideStep + 1} 步，共 {CORE_INPUT_STEPS.length} 步</span>
+              <span className="core-input-visually-hidden"> 第 {guideStep + 1} 步，共 {CORE_INPUT_STEPS.length} 步</span>
             </h3>
           </div>
           <fieldset className="core-input-group" hidden={guideStep !== 0}>
