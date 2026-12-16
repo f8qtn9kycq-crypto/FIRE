@@ -74,6 +74,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
   };
   const currency = res?.currency || CURRENCIES[inp.currencyCode] || CURRENCIES.TWD;
   const moneyPrefix = currency.symbol || currency.code;
+  const moneyExample = (twdWan) => `例：${formatMoneyInput(twdWan * currency.rate)}`;
   const completion = getInputCompletion(inp);
   const completionByKey = Object.fromEntries(completion.fields.map((field) => [field.key, field]));
   const ageMissing = !completionByKey.age.isComplete;
@@ -198,7 +199,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
                 label="目前年齡（歲）"
                 value={inp.age}
                 onChange={(v) => setInput("age", v)}
-                placeholder="例：45"
+                placeholder="例：25"
                 isMissing={Boolean(ageError)}
                 errorText={ageError}
               />
@@ -208,7 +209,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
                 label="退休年齡（歲）"
                 value={inp.retAge}
                 onChange={(v) => setInput("retAge", v)}
-                placeholder="例：55"
+                placeholder="例：65"
                 isMissing={Boolean(retirementAgeError)}
                 errorText={retirementAgeError}
               />
@@ -218,8 +219,8 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
             <legend>目前資產</legend>
             <p className="input-helper">現金或投資至少填一項。</p>
             <div className="money-grid">
-              <NumInput id="cash" inputRef={setInputRef("cash")} label="現金儲蓄（萬元）" isWan prefix={moneyPrefix} value={inp.cash} onChange={(v) => setInput("cash", v)} placeholder="例：500" formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && assetsMissing} />
-              <NumInput id="investments" label="投資總額（萬元）" isWan prefix={moneyPrefix} value={inp.investments} onChange={(v) => setInput("investments", v)} placeholder="例：2500" formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && assetsMissing} />
+              <NumInput id="cash" inputRef={setInputRef("cash")} label="現金儲蓄（萬元）" isWan prefix={moneyPrefix} value={inp.cash} onChange={(v) => setInput("cash", v)} placeholder={moneyExample(10)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && assetsMissing} />
+              <NumInput id="investments" label="投資總額（萬元）" isWan prefix={moneyPrefix} value={inp.investments} onChange={(v) => setInput("investments", v)} placeholder={moneyExample(20)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && assetsMissing} />
             </div>
             {showFieldErrors && assetsMissing && (
               <div className="input-error input-group-error" role="alert">請至少填寫現金儲蓄或投資總額其中一項</div>
@@ -234,7 +235,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
             <legend>退休現金流</legend>
             <div className="core-input-cashflow-grid">
               <div>
-                <NumInput id="expenses" inputRef={setInputRef("expenses")} label="退休生活費（年，現值，萬元）" isWan prefix={moneyPrefix} value={inp.expenses} onChange={(v) => setInput("expenses", v)} placeholder="例：100" formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && expensesMissing} errorText={showFieldErrors && expensesMissing ? "請填寫退休後每年生活費" : ""} />
+                <NumInput id="expenses" inputRef={setInputRef("expenses")} label="退休生活費（年，現值，萬元）" isWan prefix={moneyPrefix} value={inp.expenses} onChange={(v) => setInput("expenses", v)} placeholder={moneyExample(36)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && expensesMissing} errorText={showFieldErrors && expensesMissing ? "請填寫退休後每年生活費" : ""} />
                 {inp.expenses > 0 && (
                   <div className="input-helper">
                     以今日物價計算；試算會依每年 {inp.inf}% 通膨自動推估退休時生活費。
@@ -242,7 +243,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
                 )}
               </div>
               <div>
-                <NumInput id="annual-contribution" label="退休前每年投入金額（萬元）" isWan prefix={moneyPrefix} value={inp.annualContrib} onChange={(v) => setInput("annualContrib", v)} placeholder="可填 0" formatValue={formatMoneyInput} parseValue={parseMoneyInput} />
+                <NumInput id="annual-contribution" label="退休前每年投入金額（萬元）" isWan prefix={moneyPrefix} value={inp.annualContrib} onChange={(v) => setInput("annualContrib", v)} placeholder={moneyExample(6)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} />
                 <div className="input-helper">可先填 0；有定期投入時，試算會加入退休前資產。</div>
               </div>
             </div>
