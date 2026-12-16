@@ -19,7 +19,7 @@ import {
   normalizeInputs,
   parseInputsFromSearch,
 } from "./utils/fireEngine";
-import { getPlannerViewAction, PLANNER_VIEWS, transitionPlannerView } from "./utils/plannerView";
+import { PLANNER_VIEWS, transitionPlannerView } from "./utils/plannerView";
 import { buildPlanUrl, cleanPlanUrl } from "./utils/planUrl";
 import { getPlanStory } from "./utils/decisionStory";
 
@@ -60,7 +60,6 @@ export default function App() {
   const ready = useMemo(() => isReady(inp), [inp]);
   const res = useMemo(() => calculateResults(inp), [inp]);
   const story = useMemo(() => getPlanStory(res), [res]);
-  const retirementLabel = inp.retAge <= inp.age ? "已退休模式" : `${inp.retAge || "未設定"}歲退休`;
 
   useLayoutEffect(() => {
     if (typeof window === "undefined") return;
@@ -159,7 +158,6 @@ export default function App() {
     <Tax inp={inp} ready={ready} res={res} emptyText={t.empty} />,
   ];
   const resultTabs = t.tabs.slice(1).map((label, offset) => ({ label, index: offset + 1 }));
-  const stickyAction = getPlannerViewAction(viewMode);
 
   if (activePage === "guide") {
     return <FormulaGuide onBack={() => setActivePage("calculator")} />;
@@ -247,22 +245,6 @@ export default function App() {
           />
         )}
       </main>
-      {viewMode === PLANNER_VIEWS.RESULT && (
-        <div className={`sticky-summary ${ready && res ? "is-ready" : ""}`}>
-          <div>
-            <div className={`sticky-status ${story.tone}`}>{story.tone === "neutral" ? retirementLabel : story.status}</div>
-            <div className="sticky-metrics">
-              {story.achievementRate === null ? "填完核心數字即可試算" : `退休時達標率：${story.achievementRate}% · ${retirementLabel}`}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={adjustPlan}
-          >
-            {stickyAction.label}
-          </button>
-        </div>
-      )}
     </div>
   );
 }

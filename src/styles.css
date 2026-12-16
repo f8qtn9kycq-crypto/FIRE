@@ -186,12 +186,6 @@ select:focus-visible {
   gap: 16px;
 }
 
-.planner-results-kicker {
-  color: #c8a96e;
-  font-size: 13px;
-  font-weight: 800;
-}
-
 .secondary-cta {
   min-height: 48px;
   padding: 10px 16px;
@@ -204,7 +198,7 @@ select:focus-visible {
 }
 
 .result-tab-bar {
-  margin: 24px -16px 0;
+  margin: 12px -16px 0;
 }
 
 .result-tab-bar .tab-button {
@@ -226,11 +220,6 @@ select:focus-visible {
 
 .result-detail-panel {
   padding-top: 20px;
-}
-
-.result-adjust-cta {
-  width: 100%;
-  margin-top: 24px;
 }
 
 .tab-button {
@@ -509,9 +498,9 @@ money-grid,
 
 .phase-summary-card {
   display: grid;
-  gap: 12px;
-  padding: 18px;
-  margin-bottom: 20px;
+  gap: 8px;
+  padding: 14px;
+  margin-bottom: 0;
   border: 1px solid #2e2c28;
   border-radius: 8px;
   background: #171612;
@@ -549,7 +538,7 @@ money-grid,
 .phase-summary-card p {
   margin: 0;
   color: #b0ada6;
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -558,7 +547,7 @@ money-grid,
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px;
+  padding: 8px 12px;
   border-radius: 8px;
   background: #0f0e0c;
   border: 1px solid #2e2c28;
@@ -566,10 +555,15 @@ money-grid,
 
 .phase-summary-rate span {
   color: #c8a96e;
-  font-size: 34px;
+  font-size: 28px;
   font-weight: 900;
   font-family: monospace;
   line-height: 1;
+}
+
+.phase-summary-rate small {
+  font-size: inherit;
+  font-weight: 400;
 }
 
 .phase-summary-rate strong {
@@ -579,29 +573,13 @@ money-grid,
   text-align: right;
 }
 
-.earliest-retirement-story {
-  display: grid;
-  gap: 6px;
-  padding: 14px;
-  border: 1px solid #2e2c28;
-  border-radius: 8px;
-  background: #0f0e0c;
-}
-
-.earliest-retirement-story.good {
-  border-color: #1d5c3a;
-  background: #102019;
-}
-
-.earliest-retirement-story.warn {
-  border-color: #5c3a1d;
-  background: #21180f;
-}
-
-.earliest-retirement-story > span {
-  color: #c8a96e;
-  font-size: 13px;
-  font-weight: 800;
+.earliest-retirement-story summary {
+  display: list-item;
+  align-content: center;
+  min-height: 44px;
+  color: #d4b680;
+  cursor: pointer;
+  font-size: 14px;
 }
 
 .earliest-retirement-story h3 {
@@ -618,14 +596,14 @@ money-grid,
 
 .phase-summary-list {
   display: grid;
-  gap: 8px;
+  gap: 0;
 }
 
 .phase-summary-list div {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 0;
+  padding: 4px 0;
   border-bottom: 1px solid #24221e;
 }
 
@@ -639,6 +617,7 @@ money-grid,
   font-size: 16px;
   text-align: right;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .phase-summary-warning {
@@ -845,8 +824,7 @@ money-grid,
 }
 
 .preset-button,
-.stepper-button,
-.sticky-summary button {
+.stepper-button {
   min-height: 44px;
   border-radius: 8px;
   border: 1px solid #2e2c28;
@@ -1185,70 +1163,27 @@ money-grid,
   font-size: 13px;
 }
 
-.sticky-summary {
-  position: fixed;
-  left: 50%;
-  bottom: 0;
-  z-index: 30;
-  transform: translateX(-50%);
-  width: min(100%, 1120px);
-  min-height: 76px;
-  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  background: rgba(15, 14, 12, 0.96);
-  border-top: 1px solid #2e2c28;
-  backdrop-filter: blur(14px);
-  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.35);
-}
+@media (max-width: 759px) {
+  html:has(.planner-results) {
+    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
 
-.sticky-status {
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1.3;
-}
+  .result-adjust {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: flex;
+    justify-content: center;
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid #2e2c28;
+    background: #0f0e0c;
+  }
 
-.sticky-status.good {
-  color: #4caf85;
-}
-
-.sticky-status.warn {
-  color: #c8953a;
-}
-
-.sticky-status.bad {
-  color: #d56b6b;
-}
-
-.sticky-status.neutral {
-  color: #c8a96e;
-}
-
-.sticky-metrics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  margin-top: 3px;
-  color: #b0ada6;
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.sticky-summary button {
-  flex-shrink: 0;
-  padding: 0 14px;
-  border-color: #6a5428;
-  background: #c8a96e;
-  color: #15120d;
-  font-size: 15px;
-  font-weight: 800;
-}
-
-.sticky-summary button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  .result-adjust button {
+    width: min(100%, 420px);
+    background: #c8a96e;
+    color: #15120d;
+  }
 }
 
 .guide-content {
@@ -1681,15 +1616,6 @@ money-grid,
     padding-right: 12px;
   }
 
-  .planner-results-header {
-    display: block;
-  }
-
-  .planner-results-header .secondary-cta {
-    width: 100%;
-    margin-top: 14px;
-  }
-
   .result-tab-bar {
     margin-right: -12px;
     margin-left: -12px;
@@ -1731,10 +1657,6 @@ money-grid,
   .shared-plan-notice {
     margin-right: 28px;
     margin-left: 28px;
-  }
-
-  .sticky-summary {
-    display: none;
   }
 
   .summary-grid {

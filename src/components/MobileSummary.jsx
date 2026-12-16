@@ -12,25 +12,19 @@ export default function MobileSummary({ inp, res, story }) {
     );
   }
 
-  const achievementRate = Math.max(0, Math.round((res.assessmentPortfolio / Math.max(res.fireTarget, 1)) * 100));
+  const achievementRate = story.achievementRate;
   const statusText = res.fireReadyAtRet ? "已接近或達到 FIRE" : "尚未達標";
 
   return (
     <section className={`phase-summary-card ${story?.tone || "neutral"}`}>
-      <div className="phase-summary-kicker">FIRE 狀態</div>
       <h2>{story?.status || statusText}</h2>
-      <p>
-        {res.fireReadyAtRet
-          ? "依目前假設，退休時資產達到 FIRE 目標；這是確定性門檻，不是保證結果。"
-          : "目前設定下尚未達到 FIRE 目標；可調整資產、支出或退休時間後再比較。"}
-      </p>
+      <EarliestRetirementStory result={res.earliestRetirementAge} />
+      <p>依目前假設試算，不代表保證或退休建議。</p>
 
       <div className="phase-summary-rate">
         <span>{achievementRate}%</span>
-        <strong>退休時達標率</strong>
+        <strong>FIRE 目標完成度<br /><small>退休時資產與目標的比率</small></strong>
       </div>
-
-      <EarliestRetirementStory result={res.earliestRetirementAge} />
 
       <div className="phase-summary-list">
         <div>
@@ -42,7 +36,7 @@ export default function MobileSummary({ inp, res, story }) {
           <strong>{fmt(res.fireTarget, res.currency)}</strong>
         </div>
         <div>
-          <span>退休狀態</span>
+          <span>設定退休年齡</span>
           <strong>{inp.retAge <= inp.age ? "已退休模式" : `${inp.retAge} 歲退休`}</strong>
         </div>
       </div>

@@ -9,11 +9,11 @@ export default function EarliestRetirementStory({ result }) {
 
     return (
       <section className="earliest-retirement-story good" aria-live="polite">
-        <span>反推退休年齡</span>
         <h3>{title}</h3>
-        <p>
-          系統會從你現在的年齡開始，一歲一歲試算，最晚算到 {result.maxRetirementAge} 歲（也就是「長期規劃到幾歲」的前一歲）。這是資產首次達到 FIRE 目標的年齡，不代表保證，也不是退休建議；假設改變，結果也會改變。
-        </p>
+        <details>
+          <summary>這怎麼算？</summary>
+          <p>系統會從你現在的年齡開始，一歲一歲試算，最晚算到 {result.maxRetirementAge} 歲（「長期規劃到幾歲」的前一歲）。這是資產首次達到 FIRE 目標的年齡，不代表保證，也不是退休建議。</p>
+        </details>
       </section>
     );
   }
@@ -21,16 +21,17 @@ export default function EarliestRetirementStory({ result }) {
   if (result.status === "not_found") {
     return (
       <section className="earliest-retirement-story warn" aria-live="polite">
-        <span>反推退休年齡</span>
         <h3>目前範圍內尚未找到達到試算門檻的年齡</h3>
-        <p>系統已從你現在的年齡逐歲試算到 {result.maxRetirementAge} 歲（也就是「長期規劃到幾歲」的前一歲），這段期間尚未達到目標。可調整投入、支出或假設後再比較；這不代表你無法退休。</p>
+        <details>
+          <summary>這怎麼算？</summary>
+          <p>從目前年齡逐歲試算到 {result.maxRetirementAge} 歲（「長期規劃到幾歲」的前一歲），這段期間尚未達到目標；這不代表你無法退休。</p>
+        </details>
       </section>
     );
   }
 
   return (
     <section className="earliest-retirement-story neutral" aria-live="polite">
-      <span>反推退休年齡</span>
       <h3>目前無法反推退休年齡</h3>
       <p>請確認核心數字與長期規劃年齡；這是輸入或試算狀態，不代表退休計畫失敗。</p>
     </section>
