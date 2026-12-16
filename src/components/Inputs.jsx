@@ -23,37 +23,6 @@ const PRESETS = {
   inf: getAssumptionPresets("inf"),
 };
 
-function CoreInputProgress({ inp }) {
-  const items = [
-    { label: "目前年齡", done: inp.age > 0 },
-    { label: "退休年齡", done: inp.retAge > 0 },
-    { label: "現金或投資總額", done: inp.cash > 0 || inp.investments > 0 },
-    { label: "退休生活費", done: inp.expenses > 0 },
-  ];
-  const completed = items.filter((item) => item.done).length;
-  const next = items.find((item) => !item.done);
-  const isComplete = completed === items.length;
-
-  return (
-    <section className="input-progress" aria-live="polite" aria-label="核心資料完成進度">
-      <div className="input-progress-header">
-        <strong>核心資料 {completed}/{items.length} 完成</strong>
-        <span>{isComplete ? "可以開始試算" : `下一步：${next.label}`}</span>
-      </div>
-      <div className="input-progress-track" aria-hidden="true">
-        <div className="input-progress-fill" style={{ width: `${(completed / items.length) * 100}%` }} />
-      </div>
-      <div className="input-progress-chips">
-        {items.filter((item) => item.done || item === next).map((item) => (
-          <span key={item.label} className={item.done ? "is-complete" : "is-next"}>
-            {item.done ? "完成" : "下一步"}：{item.label}
-          </span>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export default function Inputs({ inp, setInput, ready, res, onShowResults, headingRef }) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [taxSettingsOpen, setTaxSettingsOpen] = useState(false);
@@ -146,14 +115,23 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
     }
   };
 
+  const canShowResults = Boolean(ready && res && !hasBlockingValidation);
+  const nextInput = completion.firstMissing;
+  const hasCoreInput = completion.completedCount > 0;
+  const coreActionLabel = canShowResults
+    ? "編輯核心資料"
+    : hasBlockingValidation && !nextInput
+      ? "調整輸入"
+      : hasCoreInput ? "繼續填寫" : "開始填寫";
+
   return (
     <section className="planner-inputs" aria-labelledby="planner-inputs-title">
       <div className="planner-inputs-header">
-        <div className="planner-results-kicker">步驟 1</div>
-        <h1 id="planner-inputs-title" ref={headingRef} tabIndex="-1">填寫退休規劃資料</h1>
-        <p>先完成核心資料；進階設定可依需要調整。</p>
+        <h1 id="planner-inputs-title" ref={headingRef} tabIndex="-1">退休規劃</h1>
+        {!shouldShowValidation && hasCoreInput && nextInput && (
+          <p>下一步：{nextInput.label}</p>
+        )}
       </div>
-      <CoreInputProgress inp={inp} />
 
       {shouldShowValidation && (
         <div className={`validation-alert ${validationAlert.alertType}`}>
@@ -166,10 +144,22 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
         </div>
       )}
 
-      <Divider />
-      <button type="button" ref={coreTriggerRef} className="primary-cta" onClick={openCoreInputs}>
-        核心輸入試算
-      </button>
+      <div className="planner-input-actions">
+        {canShowResults && (
+          <button type="button" className="primary-cta" onClick={onShowResults}>
+            查看退休試算結果
+          </button>
+        )}
+        <button
+          type="button"
+          ref={coreTriggerRef}
+          aria-haspopup="dialog"
+          className={canShowResults ? "secondary-cta" : "primary-cta"}
+          onClick={openCoreInputs}
+        >
+          {coreActionLabel}
+        </button>
+      </div>
 
       <dialog
         ref={coreDialogRef}
