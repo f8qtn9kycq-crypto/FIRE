@@ -243,21 +243,22 @@ export default function App() {
           />
         )}
       </main>
-      <div className={`sticky-summary ${ready && res ? "is-ready" : ""}`}>
-        <div>
-          <div className={`sticky-status ${story.tone}`}>{story.tone === "neutral" ? retirementLabel : story.status}</div>
-          <div className="sticky-metrics">
-            {story.achievementRate === null ? "填完核心數字即可試算" : `退休時達標率：${story.achievementRate}% · ${retirementLabel}`}
+      {viewMode === PLANNER_VIEWS.RESULT && (
+        <div className={`sticky-summary ${ready && res ? "is-ready" : ""}`}>
+          <div>
+            <div className={`sticky-status ${story.tone}`}>{story.tone === "neutral" ? retirementLabel : story.status}</div>
+            <div className="sticky-metrics">
+              {story.achievementRate === null ? "填完核心數字即可試算" : `退休時達標率：${story.achievementRate}% · ${retirementLabel}`}
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={adjustPlan}
+          >
+            {stickyAction.label}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={viewMode === PLANNER_VIEWS.RESULT ? adjustPlan : showResults}
-          disabled={viewMode === PLANNER_VIEWS.INPUT && (!ready || !res)}
-        >
-          {stickyAction.label}
-        </button>
-      </div>
+      )}
     </div>
   );
 }

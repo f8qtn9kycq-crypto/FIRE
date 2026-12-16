@@ -15,7 +15,7 @@ const profile = { age: "42", retirementAge: "54", cash: "16", investments: "29",
 
 async function open(page, target = url) {
   await page.goto(target);
-  const trigger = page.getByRole("button", { name: "核心輸入試算", exact: true });
+  const trigger = page.getByRole("button", { name: /^(核心輸入試算|開始填寫|繼續填寫|編輯核心資料|調整輸入)$/ });
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "核心輸入試算" });
   await dialog.waitFor();
@@ -77,11 +77,24 @@ async function endResult(page) {
   return page.locator(".planner-results").innerText();
 }
 
+async function outer(page, label, resultAvailable = false) {
+  const inputView = page.locator(".planner-inputs");
+  const buttons = inputView.locator(".planner-input-actions");
+  await buttons.getByRole("button", { name: label, exact: true }).waitFor();
+  assert.equal(await buttons.locator(".primary-cta:visible").count(), 1);
+  assert.equal(await inputView.locator(".input-progress, .planner-results-kicker").count(), 0);
+  assert.equal(await page.locator(".sticky-summary").count(), 0);
+  assert.equal(await buttons.getByRole("button", { name: "查看退休試算結果", exact: true }).count(), Number(resultAvailable));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
 try {
   for (const width of widths) {
     for (const asset of ["cash", "investments"]) {
       const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
       const page = await context.newPage();
+      await page.goto(url);
+      await outer(page, "開始填寫");
       const { trigger, dialog } = await open(page);
       const change = (id, value) => dialog.locator("#" + id).fill(value);
       const next = dialog.getByRole("button", { name: "下一步" });
@@ -98,7 +111,12 @@ try {
       await change("retirement-age", "95"); await next.click();
       assert.equal(await dialog.getByText("長期規劃年齡必須大於退休年齡。").isVisible(), true);
       await page.waitForFunction(() => document.activeElement?.id === "retirement-age");
-      await change("retirement-age", profile.retirementAge); await next.click();
+      await change("retirement-age", profile.retirementAge);
+      await page.keyboard.press("Escape"); await dialog.waitFor({ state: "hidden" });
+      await outer(page, "繼續填寫");
+      assert.equal(await page.getByText("下一步：現金或投資總額", { exact: true }).isVisible(), true);
+      await trigger.click();
+      await next.click();
       await focus(page, dialog.getByRole("heading", { name: /第 2 步，共 3 步/ }));
       await assertStep(dialog, 2);
       await next.click();
@@ -136,6 +154,10 @@ try {
       await page.setViewportSize({ width, height: 844 });
       await page.locator(".planner-results-header").getByRole("button", { name: "調整規劃" }).click();
       await page.waitForFunction(() => document.activeElement?.id === "planner-inputs-title");
+      await outer(page, "編輯核心資料", true);
+      await page.locator(".planner-input-actions").getByRole("button", { name: "查看退休試算結果" }).click();
+      assert.equal(await endResult(page), guided);
+      await page.locator(".planner-results-header").getByRole("button", { name: "調整規劃" }).click();
       await trigger.click(); await assertStep(dialog, 1);
       assert.equal(await dialog.locator("#age").inputValue(), profile.age);
       await next.click(); await assertStep(dialog, 2);
@@ -148,6 +170,7 @@ try {
         await page.getByText("進階設定", { exact: true }).click();
         await page.getByText("稅務設定", { exact: true }).click();
         await page.locator("#capital-gains-tax-rate").fill("100");
+        await outer(page, "調整輸入");
         await trigger.click(); await assertStep(dialog, 1);
         await next.click(); await assertStep(dialog, 2);
         await next.click(); await assertStep(dialog, 3);
@@ -155,6 +178,13 @@ try {
         assert.equal(await dialog.getByText("資本利得稅率必須介於 0%（含）與 100%（不含）之間。").isVisible(), true);
         console.log("PASS global tax-validation gate is preserved");
       }
+      if (await dialog.isVisible()) {
+        await page.keyboard.press("Escape"); await dialog.waitFor({ state: "hidden" });
+      }
+      await page.getByRole("button", { name: "重設", exact: true }).click();
+      await page.getByRole("button", { name: "確認重設" }).click();
+      await outer(page, "開始填寫");
+      assert.equal(await dialog.isVisible(), false);
       await context.close();
       const directContext = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
       const direct = await directContext.newPage();
