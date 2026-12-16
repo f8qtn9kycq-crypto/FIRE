@@ -128,6 +128,13 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
         <h1 id="planner-inputs-title" ref={headingRef} tabIndex="-1">退休規劃</h1>
       </div>
 
+      {shouldShowValidation && (
+        <div className={`validation-alert ${validationAlert.alertType}`}>
+          <strong>{validationAlert.statusText}</strong>
+          <ul>{validationAlert.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
+        </div>
+      )}
+
       {!showInlineGuide && (
         <div className="planner-input-actions">
           <button type="button" className="primary-cta" onClick={onShowResults}>
@@ -226,12 +233,6 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
               </div>
             </div>
           </fieldset>
-          {shouldShowValidation && (isFinalStep || Boolean(cgTaxError)) && (
-            <div className={`validation-alert ${validationAlert.alertType}`}>
-              <strong>{validationAlert.statusText}</strong>
-              <ul>{validationAlert.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
-            </div>
-          )}
           <footer className="core-input-inline-footer">
             {guideStep > 0 && (
               <button type="button" className="core-input-guide-link" onClick={() => goToGuideStep(guideStep - 1)}>上一步</button>
@@ -255,7 +256,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
 
           <details className="setting-panel">
             <summary>進階假設</summary>
-            <NumInput label="長期規劃到幾歲" value={inp.lifeExp} onChange={(v) => setInput("lifeExp", v)} placeholder="例：95" />
+            <NumInput id="long-term-planning-age" label="長期規劃到幾歲" value={inp.lifeExp} onChange={(v) => setInput("lifeExp", v)} placeholder="例：95" />
             <div className="input-helper">
               {inp.retAge > 0 && inp.lifeExp > inp.retAge
                 ? `退休後規劃約 ${inp.lifeExp - inp.retAge} 年；若想保守，可測試 95-100 歲。`

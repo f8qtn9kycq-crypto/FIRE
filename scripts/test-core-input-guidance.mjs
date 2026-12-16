@@ -107,6 +107,30 @@ try {
       assert.equal(await form.locator(firstAge).inputValue(), "25");
       await button(form, "收合").click();
       await b.waitForFunction(() => document.activeElement?.textContent.trim() === "編輯核心資料");
+      if (width === 390 && asset === "cash") {
+        // Warnings belong to the plan, not a specific visible input step.
+        await button(b, "編輯核心資料").click();
+        await form.locator(firstAge).fill("65");
+        await form.locator(retirementAge).fill("65");
+        await b.getByText("進階設定", { exact: true }).click();
+        await b.getByText("進階假設", { exact: true }).click();
+        const horizon = b.getByLabel("長期規劃到幾歲");
+        await horizon.fill("80");
+        const banner = b.locator(".planner-inputs > .validation-alert");
+        const longevity = banner.getByText("退休後規劃期約 15 年，時間偏短。", { exact: true });
+        await longevity.waitFor();
+        await button(form, "收合").click();
+        assert.equal(await form.count(), 0);
+        assert.ok(await longevity.isVisible());
+        await horizon.fill("121");
+        await banner.getByText("長期規劃年齡不能超過 120 歲。", { exact: true }).waitFor();
+        await step(form, 1);
+        assert.equal(await button(b.locator(".planner-input-actions"), results).count(), 0);
+        assert.equal(await b.locator(".validation-alert").count(), 1);
+        await horizon.fill("80");
+        await button(b.locator(".planner-input-actions"), "編輯核心資料").waitFor();
+        console.log("PASS longevity warning survives collapse; advanced error is visible on step one");
+      }
       await button(b, "編輯核心資料").click();
       await button(form, "下一步").click();
       await step(form, 2);
