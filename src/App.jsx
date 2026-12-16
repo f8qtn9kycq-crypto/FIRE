@@ -28,6 +28,7 @@ export default function App() {
   const [tab, setTab] = useState(0);
   const [viewMode, setViewMode] = useState(PLANNER_VIEWS.INPUT);
   const [activePage, setActivePage] = useState("calculator");
+  const [inputViewRevision, setInputViewRevision] = useState(0);
   const inputHeadingRef = useRef(null);
   const resultHeadingRef = useRef(null);
   const resetDialogRef = useRef(null);
@@ -83,6 +84,7 @@ export default function App() {
     }
 
     clearStoredInputs();
+    setInputViewRevision((revision) => revision + 1);
     setSharedSaveError("");
     window.history.replaceState(window.history.state, "", buildPlanUrl(window.location, true));
     adjustPlan();
@@ -121,6 +123,7 @@ export default function App() {
 
   const importPlan = (inputs) => {
     if (!replacePersistedInputs(inputs)) return false;
+    setInputViewRevision((revision) => revision + 1);
     window.history.replaceState(window.history.state, "", buildPlanUrl(window.location));
     setSharedSaveError("");
     setViewMode(PLANNER_VIEWS.INPUT);
@@ -222,6 +225,7 @@ export default function App() {
         <PlanTransfer inputs={inp} onImport={importPlan} />
         {viewMode === PLANNER_VIEWS.INPUT ? (
           <Inputs
+            key={inputViewRevision}
             inp={inp}
             setInput={setInput}
             ready={ready}

@@ -3,7 +3,6 @@ import { CURRENCIES, fmt, formatMoneyInput, moneyWanToTwd, parseMoneyInput } fro
 import { getAssumptionPresets } from "../utils/assumptionGuidance";
 import { DEFAULT_PLAN_END_AGE, getInputCompletion, getValidationAlert, validateInputsForDisplay } from "../utils/fireEngine";
 import AssumptionGuide from "./AssumptionGuide";
-import UtilityIcon from "./UtilityIcon";
 import { Divider, NumInput, Slider } from "./SummaryCards";
 
 const CORE_INPUT_STEPS = [
@@ -29,17 +28,28 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
   const [guideStep, setGuideStep] = useState(0);
   const [guideAttempted, setGuideAttempted] = useState(false);
   const guideStepTitleRef = useRef(null);
-  const coreBodyRef = useRef(null);
+  const [editing, setEditing] = useState(false);
   const isFinalStep = guideStep === CORE_INPUT_STEPS.length - 1;
   const showFieldErrors = guideAttempted;
   const inputRefs = useRef({});
-  const coreDialogRef = useRef(null);
   const coreTriggerRef = useRef(null);
+  const focusGuideTitle = () => window.requestAnimationFrame(() => {
+    guideStepTitleRef.current?.focus({ preventScroll: true });
+    guideStepTitleRef.current?.scrollIntoView({ block: "nearest" });
+  });
   const openCoreInputs = () => {
-    if (!coreDialogRef.current?.open) {
-      coreDialogRef.current?.showModal();
-      guideStepTitleRef.current?.focus({ preventScroll: true });
-    }
+    setEditing(true);
+    setGuideAttempted(false);
+    setGuideStep(0);
+    focusGuideTitle();
+  };
+  const closeCoreInputs = () => {
+    setEditing(false);
+    window.requestAnimationFrame(() => coreTriggerRef.current?.focus({ preventScroll: true }));
+  };
+  const editCoreValue = (key, value) => {
+    setEditing(true);
+    setInput(key, value);
   };
   const currency = res?.currency || CURRENCIES[inp.currencyCode] || CURRENCIES.TWD;
   const moneyPrefix = currency.symbol || currency.code;
@@ -75,15 +85,10 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
     window.requestAnimationFrame(() => input.focus());
   };
 
-  useEffect(() => {
-    if (!coreDialogRef.current?.open) return;
-    if (coreBodyRef.current) coreBodyRef.current.scrollTop = 0;
-    guideStepTitleRef.current?.focus({ preventScroll: true });
-  }, [guideStep]);
-
   const goToGuideStep = (step) => {
     setGuideAttempted(false);
     setGuideStep(step);
+    focusGuideTitle();
   };
   const currentFields = CORE_INPUT_STEPS[guideStep]?.fields ?? [];
   const guideBoundaryErrors = validation.boundaryErrors.filter((error) => currentFields.includes(error.field));
@@ -108,7 +113,6 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
     if (!isFinalStep) {
       goToGuideStep(guideStep + 1);
     } else if (ready && res && !hasBlockingValidation) {
-      coreDialogRef.current?.close();
       onShowResults();
     } else if (completion.firstMissing) {
       goToGuideStep(CORE_INPUT_STEPS.findIndex((step) => step.fields.includes(completion.firstMissing.key)));
@@ -116,67 +120,34 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
   };
 
   const canShowResults = Boolean(ready && res && !hasBlockingValidation);
-  const nextInput = completion.firstMissing;
-  const hasCoreInput = completion.completedCount > 0;
-  const coreActionLabel = canShowResults
-    ? "編輯核心資料"
-    : hasBlockingValidation && !nextInput
-      ? "調整輸入"
-      : hasCoreInput ? "繼續填寫" : "開始填寫";
+  const showInlineGuide = editing || !canShowResults;
 
   return (
     <section className="planner-inputs" aria-labelledby="planner-inputs-title">
       <div className="planner-inputs-header">
         <h1 id="planner-inputs-title" ref={headingRef} tabIndex="-1">退休規劃</h1>
-        {!shouldShowValidation && hasCoreInput && nextInput && (
-          <p>下一步：{nextInput.label}</p>
-        )}
       </div>
 
       {shouldShowValidation && (
         <div className={`validation-alert ${validationAlert.alertType}`}>
           <strong>{validationAlert.statusText}</strong>
-          <ul>
-            {validationAlert.details.map((detail) => (
-              <li key={detail}>{detail}</li>
-            ))}
-          </ul>
+          <ul>{validationAlert.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
         </div>
       )}
 
-      <div className="planner-input-actions">
-        {canShowResults && (
+      {!showInlineGuide && (
+        <div className="planner-input-actions">
           <button type="button" className="primary-cta" onClick={onShowResults}>
             查看退休試算結果
           </button>
-        )}
-        <button
-          type="button"
-          ref={coreTriggerRef}
-          aria-haspopup="dialog"
-          className={canShowResults ? "secondary-cta" : "primary-cta"}
-          onClick={openCoreInputs}
-        >
-          {coreActionLabel}
-        </button>
-      </div>
-
-      <dialog
-        ref={coreDialogRef}
-        className="core-input-dialog"
-        aria-labelledby="core-input-dialog-title"
-        onClose={() => {
-          goToGuideStep(0);
-          coreTriggerRef.current?.focus({ preventScroll: true });
-        }}
-      >
-        <header className="core-input-dialog-header">
-          <h2 id="core-input-dialog-title">核心輸入試算</h2>
-          <button type="button" className="core-input-close" aria-label="關閉" onClick={() => coreDialogRef.current?.close()}>
-            <UtilityIcon name="closeBare" />
+          <button type="button" className="secondary-cta" ref={coreTriggerRef} onClick={openCoreInputs}>
+            編輯核心資料
           </button>
-        </header>
-        <div className="core-input-dialog-body" ref={coreBodyRef}>
+        </div>
+      )}
+
+      {showInlineGuide && (
+        <section className="core-input-inline" aria-labelledby="core-input-step-title">
           <ol className="core-input-stepper" role="list" aria-label="填寫步驟">
             {["年齡", "資產", "現金流"].map((label, index) => {
               const current = index === guideStep;
@@ -196,10 +167,13 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
             })}
           </ol>
           <div className="core-input-guide-bar">
-            <h3 ref={guideStepTitleRef} tabIndex="-1">
+            <h2 id="core-input-step-title" ref={guideStepTitleRef} tabIndex="-1">
               <span>{CORE_INPUT_STEPS[guideStep].label}</span>
               <span className="core-input-visually-hidden"> 第 {guideStep + 1} 步，共 {CORE_INPUT_STEPS.length} 步</span>
-            </h3>
+            </h2>
+            {canShowResults && (
+              <button type="button" className="core-input-guide-link" onClick={closeCoreInputs}>收合</button>
+            )}
           </div>
           <fieldset className="core-input-group" hidden={guideStep !== 0}>
             <legend className="core-input-visually-hidden">年齡</legend>
@@ -209,7 +183,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
                 inputRef={setInputRef("age")}
                 label="目前年齡（歲）"
                 value={inp.age}
-                onChange={(v) => setInput("age", v)}
+                onChange={(v) => editCoreValue("age", v)}
                 placeholder="例：25"
                 isMissing={Boolean(ageError)}
                 errorText={ageError}
@@ -219,7 +193,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
                 inputRef={setInputRef("retAge")}
                 label="退休年齡（歲）"
                 value={inp.retAge}
-                onChange={(v) => setInput("retAge", v)}
+                onChange={(v) => editCoreValue("retAge", v)}
                 placeholder="例：65"
                 isMissing={Boolean(retirementAgeError)}
                 errorText={retirementAgeError}
@@ -230,8 +204,8 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
             <legend className="core-input-visually-hidden">目前資產</legend>
             <p className="input-helper">現金或投資至少填一項。</p>
             <div className="money-grid">
-              <NumInput id="cash" inputRef={setInputRef("cash")} label="現金儲蓄（萬元）" isWan prefix={moneyPrefix} value={inp.cash} onChange={(v) => setInput("cash", v)} placeholder={moneyExample(10)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && assetsMissing} />
-              <NumInput id="investments" label="投資總額（萬元）" isWan prefix={moneyPrefix} value={inp.investments} onChange={(v) => setInput("investments", v)} placeholder={moneyExample(20)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && assetsMissing} />
+              <NumInput id="cash" inputRef={setInputRef("cash")} label="現金儲蓄（萬元）" isWan prefix={moneyPrefix} value={inp.cash} onChange={(v) => editCoreValue("cash", v)} placeholder={moneyExample(10)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && assetsMissing} />
+              <NumInput id="investments" label="投資總額（萬元）" isWan prefix={moneyPrefix} value={inp.investments} onChange={(v) => editCoreValue("investments", v)} placeholder={moneyExample(20)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && assetsMissing} />
             </div>
             {showFieldErrors && assetsMissing && (
               <div className="input-error input-group-error" role="alert">請至少填寫現金儲蓄或投資總額其中一項</div>
@@ -246,7 +220,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
             <legend className="core-input-visually-hidden">退休現金流</legend>
             <div className="core-input-cashflow-grid">
               <div>
-                <NumInput id="expenses" inputRef={setInputRef("expenses")} label="退休生活費（年，現值，萬元）" isWan prefix={moneyPrefix} value={inp.expenses} onChange={(v) => setInput("expenses", v)} placeholder={moneyExample(36)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && expensesMissing} errorText={showFieldErrors && expensesMissing ? "請填寫退休後每年生活費" : ""} />
+                <NumInput id="expenses" inputRef={setInputRef("expenses")} label="退休生活費（年，現值，萬元）" isWan prefix={moneyPrefix} value={inp.expenses} onChange={(v) => editCoreValue("expenses", v)} placeholder={moneyExample(36)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && expensesMissing} errorText={showFieldErrors && expensesMissing ? "請填寫退休後每年生活費" : ""} />
                 {inp.expenses > 0 && (
                   <div className="input-helper">
                     以今日物價計算；試算會依每年 {inp.inf}% 通膨自動推估退休時生活費。
@@ -254,27 +228,21 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
                 )}
               </div>
               <div>
-                <NumInput id="annual-contribution" label="退休前每年投入金額（萬元）" isWan prefix={moneyPrefix} value={inp.annualContrib} onChange={(v) => setInput("annualContrib", v)} placeholder={moneyExample(6)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} />
+                <NumInput id="annual-contribution" label="退休前每年投入金額（萬元）" isWan prefix={moneyPrefix} value={inp.annualContrib} onChange={(v) => editCoreValue("annualContrib", v)} placeholder={moneyExample(6)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} />
                 <div className="input-helper">可先填 0；有定期投入時，試算會加入退休前資產。</div>
               </div>
             </div>
           </fieldset>
-          {shouldShowValidation && isFinalStep && (
-            <div className={`validation-alert ${validationAlert.alertType}`}>
-              <strong>{validationAlert.statusText}</strong>
-              <ul>{validationAlert.details.map(detail => <li key={detail}>{detail}</li>)}</ul>
-            </div>
-          )}
-        </div>
-        <footer className="core-input-dialog-footer is-guided">
-          {guideStep > 0 && (
-            <button type="button" className="core-input-guide-link" onClick={() => goToGuideStep(guideStep - 1)}>上一步</button>
-          )}
-          <button type="button" className="primary-cta" disabled={isFinalStep && hasBlockingValidation} onClick={continueGuide}>
-            {!isFinalStep ? "下一步" : hasBlockingValidation ? "請先修正輸入設定" : "查看退休試算結果"}
-          </button>
-        </footer>
-      </dialog>
+          <footer className="core-input-inline-footer">
+            {guideStep > 0 && (
+              <button type="button" className="core-input-guide-link" onClick={() => goToGuideStep(guideStep - 1)}>上一步</button>
+            )}
+            <button type="button" className="primary-cta" disabled={isFinalStep && hasBlockingValidation} onClick={continueGuide}>
+              {!isFinalStep ? "下一步" : hasBlockingValidation ? "請先修正輸入設定" : "查看退休試算結果"}
+            </button>
+          </footer>
+        </section>
+      )}
 
       <details className="advanced-panel" open={advancedOpen} onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}>
         <summary>進階設定</summary>
@@ -288,7 +256,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
 
           <details className="setting-panel">
             <summary>進階假設</summary>
-            <NumInput label="長期規劃到幾歲" value={inp.lifeExp} onChange={(v) => setInput("lifeExp", v)} placeholder="例：95" />
+            <NumInput id="long-term-planning-age" label="長期規劃到幾歲" value={inp.lifeExp} onChange={(v) => setInput("lifeExp", v)} placeholder="例：95" />
             <div className="input-helper">
               {inp.retAge > 0 && inp.lifeExp > inp.retAge
                 ? `退休後規劃約 ${inp.lifeExp - inp.retAge} 年；若想保守，可測試 95-100 歲。`

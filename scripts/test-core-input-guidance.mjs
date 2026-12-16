@@ -1,205 +1,148 @@
-// Run against isolated local Vite previews of this branch (4788) and the previous exact #89 three-step baseline (4789).
-// Configure FIRE_PREVIEW_URL, FIRE_BASELINE_URL, PLAYWRIGHT_MODULE, or CHROMIUM_PATH as needed.
+// Compare isolated Vite builds: B inline (4788) vs A production modal (4789).
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
-const url = process.env.FIRE_PREVIEW_URL || "http://127.0.0.1:4788";
-const baselineUrl = process.env.FIRE_BASELINE_URL || "http://127.0.0.1:4789";
-for (const target of [url, baselineUrl]) {
-  if (new URL(target).hostname !== "127.0.0.1") throw new Error("Use only isolated local previews.");
-}
+const inline = new URL(process.env.FIRE_PREVIEW_URL || "http://127.0.0.1:4788/FIRE/?blank=1");
+const modal = new URL(process.env.FIRE_BASELINE_URL || "http://127.0.0.1:4789/FIRE/?blank=1");
+for (const url of [inline, modal]) assert.equal(url.hostname, "127.0.0.1", "Use only isolated local previews");
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
-const widths = [320, 375, 390];
-const profile = { age: "42", retirementAge: "54", cash: "16", investments: "29", expenses: "17", contribution: "0" };
+const button = (scope, name) => scope.getByRole("button", { name, exact: true });
+const firstAge = "#age";
+const retirementAge = "#retirement-age";
+const results = "查看退休試算結果";
 
-async function open(page, target = url) {
-  await page.goto(target);
-  const trigger = page.getByRole("button", { name: /^(核心輸入試算|開始填寫|繼續填寫|編輯核心資料|調整輸入)$/ });
-  await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "核心輸入試算" });
-  await dialog.waitFor();
-  if (target === baselineUrl) assert.equal(await dialog.locator("input:visible").count(), 2);
-  else await assertStep(dialog, 1);
-  return { trigger, dialog };
+async function step(scope, n) {
+  const title = scope.getByRole("heading", { name: new RegExp(`第 ${n} 步，共 3 步`) });
+  await title.waitFor();
+  assert.equal(await scope.locator('li[aria-current="step"] .core-input-step-node').textContent(), `${n}/3`);
+  assert.equal(await scope.getByText(`第 ${n} 步，共 3 步`, { exact: true }).count(), 1);
+  assert.equal(await scope.locator("input:visible").count(), 2);
+  return title;
 }
-async function assertStep(dialog, number, visible = 2) {
-  if (visible === 2) {
-    const label = ["年齡", "目前資產", "退休現金流"][number - 1];
-    const heading = dialog.getByRole("heading", { name: new RegExp(`${label} 第 ${number} 步，共 3 步`) });
-    await heading.waitFor();
-    assert.equal(await heading.locator(":scope > span").first().textContent(), label);
-    const row = dialog.getByRole("list", { name: "填寫步驟" });
-    assert.equal(await row.locator("li").count(), 3);
-    assert.equal(await row.locator("button, a, [tabindex]").count(), 0);
-    const active = row.locator('[aria-current="step"]');
-    assert.equal(await active.locator(".core-input-step-node").textContent(), `${number}/3`);
-    assert.equal(await active.locator(".core-input-step-label").count(), 0);
-    assert.equal(await active.locator(".core-input-visually-hidden").textContent(), "目前步驟");
-    assert.equal(await dialog.getByText(`第 ${number} 步，共 3 步`, { exact: true }).count(), 1);
-    assert.equal(await row.locator("[data-step-state=complete]").count(), number - 1);
-    assert.equal(await row.locator("[data-step-state=upcoming]").count(), 3 - number);
-    assert.equal(await row.locator(".core-input-step-label").count(), 2);
-    assert.ok(await heading.evaluate(el => parseFloat(getComputedStyle(el).fontSize)) > 18);
-    if (number > 1) assert.equal(await row.locator("[data-step-state=complete]").first().locator(".core-input-step-node").textContent(), "✓");
-    assert.ok(await row.locator(".core-input-step-label").first().evaluate(el => {
-      const luminance = (rgb) => rgb.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(Number).map(v => v / 255)
-        .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
-        .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
-      const text = luminance(getComputedStyle(el).color);
-      const background = luminance(getComputedStyle(el.closest("dialog")).backgroundColor);
-      return (Math.max(text, background) + .05) / (Math.min(text, background) + .05) >= 4.5;
-    }));
-    const group = dialog.getByRole("group", { name: label, exact: true });
-    const legend = group.locator(":scope > legend");
-    assert.equal(await legend.textContent(), label);
-    assert.equal(await legend.evaluate(el => getComputedStyle(el).clipPath), "inset(50%)");
-    assert.equal(await dialog.getByRole("button", { name: /顯示全部欄位|需要填寫引導/ }).count(), 0);
-  }
-  assert.equal(await dialog.locator("input:visible").count(), visible);
+async function fillPlan(scope, asset) {
+  await scope.locator(firstAge).fill("25");
+  await scope.locator(retirementAge).fill("65");
+  await button(scope, "下一步").click();
+  await step(scope, 2);
+  await scope.locator("#" + asset).fill("25");
+  await button(scope, "下一步").click();
+  await step(scope, 3);
+  await scope.locator("#expenses").fill("36");
+  await scope.locator("#annual-contribution").fill("6");
 }
-async function layout(page, dialog) {
-  const box = await dialog.boundingBox();
-  assert.ok(box.x >= 0 && box.x + box.width <= page.viewportSize().width);
-  const footer = await dialog.locator("footer").boundingBox();
-  assert.ok(footer.y >= 0 && footer.y + footer.height <= page.viewportSize().height);
-  assert.equal(await dialog.locator(".core-input-dialog-body").evaluate((el) => el.scrollWidth <= el.clientWidth), true);
-}
-async function focus(page, locator) {
-  await page.waitForFunction((text) => document.activeElement?.textContent?.trim() === text, await locator.textContent());
-}
-async function expectValue(page, id, value) {
-  await page.waitForFunction(({ id, value }) => document.getElementById(id)?.value === value, { id, value });
-}
-async function endResult(page) {
+async function readResults(page) {
   await page.locator("#planner-results-title").waitFor();
   await page.waitForFunction(() => document.activeElement?.id === "planner-results-title");
   return page.locator(".planner-results").innerText();
 }
 
-async function outer(page, label, resultAvailable = false) {
-  const inputView = page.locator(".planner-inputs");
-  const buttons = inputView.locator(".planner-input-actions");
-  await buttons.getByRole("button", { name: label, exact: true }).waitFor();
-  assert.equal(await buttons.locator(".primary-cta:visible").count(), 1);
-  assert.equal(await inputView.locator(".input-progress, .planner-results-kicker").count(), 0);
-  assert.equal(await page.locator(".sticky-summary").count(), 0);
-  assert.equal(await buttons.getByRole("button", { name: "查看退休試算結果", exact: true }).count(), Number(resultAvailable));
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
-}
-
 try {
-  for (const width of widths) {
-    for (const asset of ["cash", "investments"]) {
-      const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
-      const page = await context.newPage();
-      await page.goto(url);
-      await outer(page, "開始填寫");
-      const { trigger, dialog } = await open(page);
-      const change = (id, value) => dialog.locator("#" + id).fill(value);
-      const next = dialog.getByRole("button", { name: "下一步" });
-      const back = dialog.getByRole("button", { name: "上一步" });
-      await layout(page, dialog);
-      const heading = dialog.getByRole("heading", { name: /第 1 步，共 3 步/ });
-      await focus(page, heading);
-      await next.click();
-      await page.waitForFunction(() => document.activeElement?.id === "age");
-      assert.equal(await heading.isVisible(), true);
-      await change("age", profile.age); await change("retirement-age", "38");
-      await next.click();
-      assert.equal(await dialog.getByText("退休年齡不能小於目前年齡。").isVisible(), true);
-      await change("retirement-age", "95"); await next.click();
-      assert.equal(await dialog.getByText("長期規劃年齡必須大於退休年齡。").isVisible(), true);
-      await page.waitForFunction(() => document.activeElement?.id === "retirement-age");
-      await change("retirement-age", profile.retirementAge);
-      await page.keyboard.press("Escape"); await dialog.waitFor({ state: "hidden" });
-      await outer(page, "繼續填寫");
-      assert.equal(await page.getByText("下一步：現金或投資總額", { exact: true }).isVisible(), true);
-      await trigger.click();
-      await next.click();
-      await focus(page, dialog.getByRole("heading", { name: /第 2 步，共 3 步/ }));
-      await assertStep(dialog, 2);
-      await next.click();
-      assert.equal(await dialog.getByRole("alert").isVisible(), true);
-      await page.waitForFunction(() => document.activeElement?.id === "cash");
-      await change(asset, profile[asset]); await expectValue(page, asset, profile[asset]); await back.click();
-      assert.equal(await dialog.locator("#age").inputValue(), profile.age);
-      await next.click(); await assertStep(dialog, 2);
-      await expectValue(page, asset, profile[asset]);
-      await next.click();
-      await focus(page, dialog.getByRole("heading", { name: /第 3 步，共 3 步/ }));
-      await assertStep(dialog, 3);
-      await page.keyboard.press("Escape"); await dialog.waitFor({ state: "hidden" });
-      await focus(page, trigger);
-      await trigger.click(); await assertStep(dialog, 1);
-      assert.equal(await dialog.locator("#age").inputValue(), profile.age);
-      await next.click(); await assertStep(dialog, 2);
-      await expectValue(page, asset, profile[asset]);
-      await dialog.getByRole("button", { name: "關閉" }).click();
-      await dialog.waitFor({ state: "hidden" }); await focus(page, trigger);
-      await trigger.click(); await assertStep(dialog, 1);
-      await next.click(); await next.click();
-      await change("expenses", profile.expenses); await change("annual-contribution", profile.contribution);
-      await page.setViewportSize({ width, height: 360 });
-      const enlarged = await page.addStyleTag({ content: "html { font-size: 137.5% !important; }" });
-      await layout(page, dialog);
-      await assertStep(dialog, 3);
-      await enlarged.evaluate(el => el.remove());
-      for (const key of ["Tab", "Tab", "Tab", "Tab", "Shift+Tab", "Shift+Tab"]) {
-        await page.keyboard.press(key);
-        assert.equal(await page.evaluate(() => document.activeElement === document.body || document.activeElement.closest("dialog")?.open), true);
+  for (const width of [320, 375, 390, 1024]) for (const asset of ["cash", "investments"]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 844 }, isMobile: width < 500, hasTouch: width < 500 });
+    try {
+      const b = await ctx.newPage();
+      await b.goto(inline.href);
+      const form = b.locator(".core-input-inline");
+      const title = await step(form, 1);
+      assert.equal(await b.locator("dialog[open]").count(), 0);
+      assert.equal(await button(b, "開始填寫").count(), 0);
+      assert.ok(await b.evaluate(() => !document.activeElement?.matches("input,textarea,select")));
+      assert.equal(await form.locator(firstAge).inputValue(), "");
+      assert.equal(await form.locator(firstAge).getAttribute("placeholder"), "例：25");
+      await button(form, "下一步").click();
+      await b.waitForFunction(() => document.activeElement.id === "age");
+      await form.locator(firstAge).fill("25");
+      await form.locator(retirementAge).fill("24");
+      await button(form, "下一步").click();
+      assert.equal(await form.getByText("退休年齡不能小於目前年齡。", { exact: true }).count(), 1);
+      await b.waitForFunction(() => document.activeElement.id === "retirement-age");
+
+      if (width < 500) {
+        // Compact visual viewport with focus present. This is not a physical keyboard test.
+        await b.setViewportSize({ width, height: 360 });
+        assert.ok(await b.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+        await button(form, "下一步").scrollIntoViewIfNeeded();
+        const bounds = await button(form, "下一步").boundingBox();
+        assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= 361);
+        await b.setViewportSize({ width, height: 844 });
       }
-      await dialog.getByRole("button", { name: "查看退休試算結果" }).click();
-      const guided = await endResult(page);
-      await page.setViewportSize({ width, height: 844 });
-      await page.locator(".planner-results-header").getByRole("button", { name: "調整規劃" }).click();
-      await page.waitForFunction(() => document.activeElement?.id === "planner-inputs-title");
-      await outer(page, "編輯核心資料", true);
-      await page.locator(".planner-input-actions").getByRole("button", { name: "查看退休試算結果" }).click();
-      assert.equal(await endResult(page), guided);
-      await page.locator(".planner-results-header").getByRole("button", { name: "調整規劃" }).click();
-      await trigger.click(); await assertStep(dialog, 1);
-      assert.equal(await dialog.locator("#age").inputValue(), profile.age);
-      await next.click(); await assertStep(dialog, 2);
-      await expectValue(page, asset, profile[asset]);
-      await next.click(); await assertStep(dialog, 3);
-      assert.equal(await dialog.locator("#expenses").inputValue(), profile.expenses);
+
+      await fillPlan(form, asset);
+      assert.ok(await form.isVisible(), "last valid field must not make the form disappear");
+      const third = await step(form, 3);
+      assert.ok(await third.evaluate(node => node.tagName === "H2"));
+      await button(form, "上一步").click();
+      const second = await step(form, 2);
+      await b.waitForFunction((text) => document.activeElement?.textContent === text, await second.textContent());
+      assert.equal(await form.locator("#" + asset).inputValue(), "25");
+      await button(form, "下一步").click();
+      assert.equal(await form.locator("#expenses").inputValue(), "36");
       if (width === 390 && asset === "cash") {
-        // An unrelated tax error does not block group navigation, but still blocks results.
-        await page.keyboard.press("Escape"); await dialog.waitFor({ state: "hidden" });
-        await page.getByText("進階設定", { exact: true }).click();
-        await page.getByText("稅務設定", { exact: true }).click();
-        await page.locator("#capital-gains-tax-rate").fill("100");
-        await outer(page, "調整輸入");
-        await trigger.click(); await assertStep(dialog, 1);
-        await next.click(); await assertStep(dialog, 2);
-        await next.click(); await assertStep(dialog, 3);
-        assert.equal(await dialog.getByRole("button", { name: "請先修正輸入設定" }).isDisabled(), true);
-        assert.equal(await dialog.getByText("資本利得稅率必須介於 0%（含）與 100%（不含）之間。").isVisible(), true);
-        console.log("PASS global tax-validation gate is preserved");
+        await b.getByText("進階設定", { exact: true }).click();
+        await b.getByText("稅務設定", { exact: true }).click();
+        await b.locator("#capital-gains-tax-rate").fill("100");
+        assert.ok(await button(form, "請先修正輸入設定").isDisabled());
+        await b.locator("#capital-gains-tax-rate").fill("0");
       }
-      if (await dialog.isVisible()) {
-        await page.keyboard.press("Escape"); await dialog.waitFor({ state: "hidden" });
+      await button(form, results).click();
+      const inlineResult = await readResults(b);
+
+      const a = await ctx.newPage();
+      await a.goto(modal.href);
+      assert.equal(await a.locator(firstAge + ":visible").count(), 0);
+      await button(a, "開始填寫").click();
+      const dialog = a.getByRole("dialog", { name: "核心輸入試算" });
+      await step(dialog, 1);
+      await fillPlan(dialog, asset);
+      await button(dialog, results).click();
+      assert.equal(await readResults(a), inlineResult);
+      await a.close();
+
+      await button(b.locator(".planner-results-header"), "調整規劃").click();
+      await button(b.locator(".planner-input-actions"), results).waitFor();
+      assert.equal(await form.count(), 0);
+      await button(b, "編輯核心資料").click();
+      await step(form, 1);
+      assert.equal(await form.locator(firstAge).inputValue(), "25");
+      await button(form, "收合").click();
+      await b.waitForFunction(() => document.activeElement?.textContent.trim() === "編輯核心資料");
+      if (width === 390 && asset === "cash") {
+        // Warnings belong to the plan, not a specific visible input step.
+        await button(b, "編輯核心資料").click();
+        await form.locator(firstAge).fill("65");
+        await form.locator(retirementAge).fill("65");
+        await b.getByText("進階設定", { exact: true }).click();
+        await b.getByText("進階假設", { exact: true }).click();
+        const horizon = b.getByLabel("長期規劃到幾歲");
+        await horizon.fill("80");
+        const banner = b.locator(".planner-inputs > .validation-alert");
+        const longevity = banner.getByText("退休後規劃期約 15 年，時間偏短。", { exact: true });
+        await longevity.waitFor();
+        await button(form, "收合").click();
+        assert.equal(await form.count(), 0);
+        assert.ok(await longevity.isVisible());
+        await horizon.fill("121");
+        await banner.getByText("長期規劃年齡不能超過 120 歲。", { exact: true }).waitFor();
+        await step(form, 1);
+        assert.equal(await button(b.locator(".planner-input-actions"), results).count(), 0);
+        assert.equal(await b.locator(".validation-alert").count(), 1);
+        await horizon.fill("80");
+        await button(b.locator(".planner-input-actions"), "編輯核心資料").waitFor();
+        console.log("PASS longevity warning survives collapse; advanced error is visible on step one");
       }
-      await page.getByRole("button", { name: "重設", exact: true }).click();
-      await page.getByRole("button", { name: "確認重設" }).click();
-      await outer(page, "開始填寫");
-      assert.equal(await dialog.isVisible(), false);
-      await context.close();
-      const directContext = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
-      const direct = await directContext.newPage();
-      const directDialog = (await open(direct, baselineUrl)).dialog;
-      await directDialog.locator("#age").fill(profile.age);
-      await directDialog.locator("#retirement-age").fill(profile.retirementAge);
-      await directDialog.getByRole("button", { name: "下一步" }).click();
-      await directDialog.locator("#" + asset).fill(profile[asset]);
-      await directDialog.getByRole("button", { name: "下一步" }).click();
-      await directDialog.locator("#expenses").fill(profile.expenses);
-      await directDialog.locator("#annual-contribution").fill(profile.contribution);
-      await directDialog.getByRole("button", { name: "查看退休試算結果" }).click();
-      assert.equal(await endResult(direct), guided);
-      await directContext.close();
-      console.log(`PASS ${width}px / ${asset} / step, focus, exit, reduced viewport, parity`);
+      await button(b, "編輯核心資料").click();
+      await button(form, "下一步").click();
+      await step(form, 2);
+      await button(b, "重設").click();
+      await button(b, "確認重設").click();
+      await step(form, 1);
+      assert.equal(await form.locator(firstAge).inputValue(), "");
+      assert.ok(await title.isVisible());
+      assert.equal(await b.locator("dialog[open]").count(), 0);
+      console.log(`PASS ${width} / ${asset}: one less click, three steps, result parity, edit and reset`);
+    } finally {
+      await ctx.close();
     }
   }
 } finally {

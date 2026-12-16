@@ -1883,74 +1883,37 @@ money-grid,
   color: #f0a496;
 }
 
-/* Core inputs share the existing form state; the dialog only changes presentation. */
-.core-input-dialog {
-  width: min(38rem, calc(100% - 24px));
-  max-width: none;
-  max-height: calc(100vh - 24px);
-  max-height: calc(100dvh - 24px);
-  margin: auto;
-  padding: 0;
-  overflow: hidden;
+/* Only the current core step is visible; the page itself handles scrolling. */
+.core-input-inline {
+  min-width: 0;
+  margin-bottom: 16px;
+  padding: 10px 16px 14px;
   border: 1px solid #695836;
   border-radius: 14px;
   background: #17140e;
   color: #e8e4dc;
 }
 
-.core-input-dialog[open] { display: flex; flex-direction: column; }
-.core-input-dialog::backdrop,
 .fire-message-dialog::backdrop {
   background: rgb(12 12 12 / 72%);
   -webkit-backdrop-filter: grayscale(1);
   backdrop-filter: grayscale(1);
 }
-body:has(.core-input-dialog[open]) { overflow: hidden; }
-
-.core-input-dialog-header,
-.core-input-dialog-footer { padding: 10px 16px; flex: 0 0 auto; }
-.core-input-dialog-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border-bottom: 1px solid #3c3325;
-}
-.core-input-dialog-header h2 { margin: 0; font-size: 1.15rem; }
-.core-input-close {
-  flex: 0 0 auto;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: inherit;
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  cursor: pointer;
-}
 @media (hover: hover) and (pointer: fine) {
-  .share-close-button:hover,
-  .core-input-close:hover {
+  .share-close-button:hover {
     background: radial-gradient(circle closest-side, rgb(255 255 255 / 12%) 97%, transparent 100%) !important;
   }
 }
-.share-close-button:focus-visible,
-.core-input-close:focus-visible {
+.share-close-button:focus-visible {
   outline: 2px solid #d6b677;
   outline-offset: 2px;
 }
 
-.core-input-dialog-body {
-  min-height: 0;
-  padding: 8px 16px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scroll-padding: 12px;
+.core-input-guide-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
-.core-input-dialog-footer { border-top: 1px solid #3c3325; }
-.core-input-dialog-footer .primary-cta { margin: 0; }
 
 .core-input-group { min-width: 0; margin: 10px 0; padding: 0; border: 0; }
 .core-input-group legend { padding: 0 0 5px; color: #c8a96e; font-weight: 800; }
@@ -1988,7 +1951,7 @@ body:has(.core-input-dialog[open]) { overflow: hidden; }
   color: #e2c48c;
   font-weight: 800;
 }
-.core-input-guide-bar h3 { margin: 0; font-size: 1.3rem; line-height: 1.25; font-weight: 800; color: #f4dcae; }
+.core-input-guide-bar h2 { margin: 0; font-size: 1.3rem; line-height: 1.25; font-weight: 800; color: #f4dcae; }
 .core-input-visually-hidden {
   position: absolute;
   width: 1px;
@@ -2013,23 +1976,19 @@ body:has(.core-input-dialog[open]) { overflow: hidden; }
   cursor: pointer;
 }
 .core-input-guide-link:focus-visible,
-.core-input-guide-bar h3:focus-visible { outline: 2px solid #d6b677; outline-offset: 2px; }
-.core-input-dialog-footer.is-guided { display: flex; gap: 10px; }
-.core-input-dialog-footer.is-guided .primary-cta { flex: 1; }
-.core-input-dialog-footer.is-guided .core-input-guide-link { flex-shrink: 0; }
+.core-input-guide-bar h2:focus-visible { outline: 2px solid #d6b677; outline-offset: 2px; }
+.core-input-inline-footer { display: flex; gap: 10px; }
+.core-input-inline-footer .primary-cta { flex: 1; margin: 0; }
+.core-input-inline-footer .core-input-guide-link { flex-shrink: 0; }
 
 
 @media (max-width: 600px) {
-  .core-input-dialog-header,
-  .core-input-dialog-footer { padding: 6px 12px; }
+  .core-input-inline { padding: 8px 12px 12px; }
 
-  .core-input-close,
-  .core-input-dialog-footer .primary-cta { min-height: 44px; }
+  .core-input-inline-footer .primary-cta { min-height: 44px; }
 
-  .core-input-dialog-body { padding: 4px 12px 8px; }
-
-  .core-input-dialog .age-grid,
-  .core-input-dialog .money-grid,
+  .core-input-inline .age-grid,
+  .core-input-inline .money-grid,
   .core-input-cashflow-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
