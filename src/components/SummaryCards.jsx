@@ -194,6 +194,7 @@ export function NumInput({
   inputRef,
   isMissing = false,
   errorText = "",
+  helpId,
 }) {
   const [displayValue, setDisplayValue] = useState(() => (formatValue ? formatValue(value) : value === 0 ? "" : String(value)));
   const [isFocused, setIsFocused] = useState(false);
@@ -235,7 +236,7 @@ export function NumInput({
           }}
           className="num-input-control"
           aria-invalid={isMissing}
-          aria-describedby={errorText && id ? `${id}-error` : undefined}
+          aria-describedby={[errorText && id ? `${id}-error` : null, helpId].filter(Boolean).join(" ") || undefined}
         />
         {isWan && <span className="num-input-suffix">萬</span>}
       </div>

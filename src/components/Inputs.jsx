@@ -220,16 +220,12 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
             <legend className="core-input-visually-hidden">退休現金流</legend>
             <div className="core-input-cashflow-grid">
               <div>
-                <NumInput id="expenses" inputRef={setInputRef("expenses")} label="退休生活費（年，現值，萬元）" isWan prefix={moneyPrefix} value={inp.expenses} onChange={(v) => editCoreValue("expenses", v)} placeholder={moneyExample(36)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && expensesMissing} errorText={showFieldErrors && expensesMissing ? "請填寫退休後每年生活費" : ""} />
-                {inp.expenses > 0 && (
-                  <div className="input-helper">
-                    以今日物價計算；試算會依每年 {inp.inf}% 通膨自動推估退休時生活費。
-                  </div>
-                )}
+                <NumInput id="expenses" inputRef={setInputRef("expenses")} label="退休年生活費（萬元）" helpId="expenses-hint" isWan prefix={moneyPrefix} value={inp.expenses} onChange={(v) => editCoreValue("expenses", v)} placeholder={moneyExample(36)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && expensesMissing} errorText={showFieldErrors && expensesMissing ? "請填寫退休後每年生活費" : ""} />
+                <div className="input-helper" id="expenses-hint">以今天物價填寫；試算含 {inp.inf}% 通膨。</div>
               </div>
               <div>
-                <NumInput id="annual-contribution" label="退休前每年投入金額（萬元）" isWan prefix={moneyPrefix} value={inp.annualContrib} onChange={(v) => editCoreValue("annualContrib", v)} placeholder={moneyExample(6)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} />
-                <div className="input-helper">可先填 0；有定期投入時，試算會加入退休前資產。</div>
+                <NumInput id="annual-contribution" label="退休前年投入（萬元）" helpId="annual-contribution-hint" isWan prefix={moneyPrefix} value={inp.annualContrib} onChange={(v) => editCoreValue("annualContrib", v)} placeholder={moneyExample(6)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} />
+                <div className="input-helper" id="annual-contribution-hint">選填，沒有可留空。</div>
               </div>
             </div>
           </fieldset>
