@@ -196,7 +196,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
                     {current ? `${guideStep + 1}/${CORE_INPUT_STEPS.length}` : completed ? "✓" : index + 1}
                   </span>
                   {current ? (
-                    <span className="core-input-visually-hidden">{CORE_INPUT_STEPS[index].label}，第 {guideStep + 1} 步，共 {CORE_INPUT_STEPS.length} 步</span>
+                    <span className="core-input-visually-hidden">目前步驟</span>
                   ) : (
                     <><span className="core-input-step-label">{label}</span><span className="core-input-visually-hidden">，{completed ? "已完成" : "接下來"}</span></>
                   )}

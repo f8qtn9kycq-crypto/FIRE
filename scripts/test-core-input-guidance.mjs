@@ -35,6 +35,8 @@ async function assertStep(dialog, number, visible = 2) {
     const active = row.locator('[aria-current="step"]');
     assert.equal(await active.locator(".core-input-step-node").textContent(), `${number}/3`);
     assert.equal(await active.locator(".core-input-step-label").count(), 0);
+    assert.equal(await active.locator(".core-input-visually-hidden").textContent(), "目前步驟");
+    assert.equal(await dialog.getByText(`第 ${number} 步，共 3 步`, { exact: true }).count(), 1);
     assert.equal(await row.locator("[data-step-state=complete]").count(), number - 1);
     assert.equal(await row.locator("[data-step-state=upcoming]").count(), 3 - number);
     assert.equal(await row.locator(".core-input-step-label").count(), 2);
