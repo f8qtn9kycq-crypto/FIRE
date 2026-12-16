@@ -187,11 +187,32 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
           </button>
         </header>
         <div className="core-input-dialog-body" ref={coreBodyRef}>
+          <ol className="core-input-stepper" role="list" aria-label="填寫步驟">
+            {["年齡", "資產", "現金流"].map((label, index) => {
+              const current = index === guideStep;
+              const completed = index < guideStep;
+              return (
+                <li key={label} aria-current={current ? "step" : undefined} data-step-state={current ? "current" : completed ? "complete" : "upcoming"}>
+                  <span className="core-input-step-node" aria-hidden="true">
+                    {current ? `${guideStep + 1}/${CORE_INPUT_STEPS.length}` : completed ? "✓" : index + 1}
+                  </span>
+                  {current ? (
+                    <span className="core-input-visually-hidden">目前步驟</span>
+                  ) : (
+                    <><span className="core-input-step-label">{label}</span><span className="core-input-visually-hidden">，{completed ? "已完成" : "接下來"}</span></>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
           <div className="core-input-guide-bar">
-            <h3 ref={guideStepTitleRef} tabIndex="-1">第 {guideStep + 1} 步，共 {CORE_INPUT_STEPS.length} 步：{CORE_INPUT_STEPS[guideStep].label}</h3>
+            <h3 ref={guideStepTitleRef} tabIndex="-1">
+              <span>{CORE_INPUT_STEPS[guideStep].label}</span>
+              <span className="core-input-visually-hidden"> 第 {guideStep + 1} 步，共 {CORE_INPUT_STEPS.length} 步</span>
+            </h3>
           </div>
           <fieldset className="core-input-group" hidden={guideStep !== 0}>
-            <legend>年齡</legend>
+            <legend className="core-input-visually-hidden">年齡</legend>
             <div className="age-grid">
               <NumInput
                 id="age"
@@ -216,7 +237,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
             </div>
           </fieldset>
           <fieldset className="core-input-group" hidden={guideStep !== 1}>
-            <legend>目前資產</legend>
+            <legend className="core-input-visually-hidden">目前資產</legend>
             <p className="input-helper">現金或投資至少填一項。</p>
             <div className="money-grid">
               <NumInput id="cash" inputRef={setInputRef("cash")} label="現金儲蓄（萬元）" isWan prefix={moneyPrefix} value={inp.cash} onChange={(v) => setInput("cash", v)} placeholder={moneyExample(10)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && assetsMissing} />
@@ -232,7 +253,7 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
             )}
           </fieldset>
           <fieldset className="core-input-group" hidden={guideStep !== 2}>
-            <legend>退休現金流</legend>
+            <legend className="core-input-visually-hidden">退休現金流</legend>
             <div className="core-input-cashflow-grid">
               <div>
                 <NumInput id="expenses" inputRef={setInputRef("expenses")} label="退休生活費（年，現值，萬元）" isWan prefix={moneyPrefix} value={inp.expenses} onChange={(v) => setInput("expenses", v)} placeholder={moneyExample(36)} formatValue={formatMoneyInput} parseValue={parseMoneyInput} isMissing={showFieldErrors && expensesMissing} errorText={showFieldErrors && expensesMissing ? "請填寫退休後每年生活費" : ""} />

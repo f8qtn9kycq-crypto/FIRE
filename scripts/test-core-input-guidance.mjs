@@ -1,4 +1,4 @@
-// Run against isolated local Vite previews of this branch (4788) and the original six-field baseline (4789).
+// Run against isolated local Vite previews of this branch (4788) and the previous exact #89 three-step baseline (4789).
 // Configure FIRE_PREVIEW_URL, FIRE_BASELINE_URL, PLAYWRIGHT_MODULE, or CHROMIUM_PATH as needed.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -19,12 +19,41 @@ async function open(page, target = url) {
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "核心輸入試算" });
   await dialog.waitFor();
-  await assertStep(dialog, 1, target === baselineUrl ? 6 : 2);
+  if (target === baselineUrl) assert.equal(await dialog.locator("input:visible").count(), 2);
+  else await assertStep(dialog, 1);
   return { trigger, dialog };
 }
 async function assertStep(dialog, number, visible = 2) {
   if (visible === 2) {
-    await dialog.getByRole("heading", { name: new RegExp(`第 ${number} 步，共 3 步`) }).waitFor();
+    const label = ["年齡", "目前資產", "退休現金流"][number - 1];
+    const heading = dialog.getByRole("heading", { name: new RegExp(`${label} 第 ${number} 步，共 3 步`) });
+    await heading.waitFor();
+    assert.equal(await heading.locator(":scope > span").first().textContent(), label);
+    const row = dialog.getByRole("list", { name: "填寫步驟" });
+    assert.equal(await row.locator("li").count(), 3);
+    assert.equal(await row.locator("button, a, [tabindex]").count(), 0);
+    const active = row.locator('[aria-current="step"]');
+    assert.equal(await active.locator(".core-input-step-node").textContent(), `${number}/3`);
+    assert.equal(await active.locator(".core-input-step-label").count(), 0);
+    assert.equal(await active.locator(".core-input-visually-hidden").textContent(), "目前步驟");
+    assert.equal(await dialog.getByText(`第 ${number} 步，共 3 步`, { exact: true }).count(), 1);
+    assert.equal(await row.locator("[data-step-state=complete]").count(), number - 1);
+    assert.equal(await row.locator("[data-step-state=upcoming]").count(), 3 - number);
+    assert.equal(await row.locator(".core-input-step-label").count(), 2);
+    assert.ok(await heading.evaluate(el => parseFloat(getComputedStyle(el).fontSize)) > 18);
+    if (number > 1) assert.equal(await row.locator("[data-step-state=complete]").first().locator(".core-input-step-node").textContent(), "✓");
+    assert.ok(await row.locator(".core-input-step-label").first().evaluate(el => {
+      const luminance = (rgb) => rgb.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(Number).map(v => v / 255)
+        .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+        .reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+      const text = luminance(getComputedStyle(el).color);
+      const background = luminance(getComputedStyle(el.closest("dialog")).backgroundColor);
+      return (Math.max(text, background) + .05) / (Math.min(text, background) + .05) >= 4.5;
+    }));
+    const group = dialog.getByRole("group", { name: label, exact: true });
+    const legend = group.locator(":scope > legend");
+    assert.equal(await legend.textContent(), label);
+    assert.equal(await legend.evaluate(el => getComputedStyle(el).clipPath), "inset(50%)");
     assert.equal(await dialog.getByRole("button", { name: /顯示全部欄位|需要填寫引導/ }).count(), 0);
   }
   assert.equal(await dialog.locator("input:visible").count(), visible);
@@ -94,7 +123,10 @@ try {
       await next.click(); await next.click();
       await change("expenses", profile.expenses); await change("annual-contribution", profile.contribution);
       await page.setViewportSize({ width, height: 360 });
+      const enlarged = await page.addStyleTag({ content: "html { font-size: 137.5% !important; }" });
       await layout(page, dialog);
+      await assertStep(dialog, 3);
+      await enlarged.evaluate(el => el.remove());
       for (const key of ["Tab", "Tab", "Tab", "Tab", "Shift+Tab", "Shift+Tab"]) {
         await page.keyboard.press(key);
         assert.equal(await page.evaluate(() => document.activeElement === document.body || document.activeElement.closest("dialog")?.open), true);
@@ -127,9 +159,13 @@ try {
       const directContext = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
       const direct = await directContext.newPage();
       const directDialog = (await open(direct, baselineUrl)).dialog;
-      for (const [id, val] of [["age", profile.age], ["retirement-age", profile.retirementAge], [asset, profile[asset]], ["expenses", profile.expenses], ["annual-contribution", profile.contribution]]) {
-        await directDialog.locator("#" + id).fill(val);
-      }
+      await directDialog.locator("#age").fill(profile.age);
+      await directDialog.locator("#retirement-age").fill(profile.retirementAge);
+      await directDialog.getByRole("button", { name: "下一步" }).click();
+      await directDialog.locator("#" + asset).fill(profile[asset]);
+      await directDialog.getByRole("button", { name: "下一步" }).click();
+      await directDialog.locator("#expenses").fill(profile.expenses);
+      await directDialog.locator("#annual-contribution").fill(profile.contribution);
       await directDialog.getByRole("button", { name: "查看退休試算結果" }).click();
       assert.equal(await endResult(direct), guided);
       await directContext.close();
