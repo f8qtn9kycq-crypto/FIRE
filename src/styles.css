@@ -2010,9 +2010,31 @@ body:has(.core-input-dialog[open]) { overflow: hidden; }
 
 .core-input-group { min-width: 0; margin: 10px 0; padding: 0; border: 0; }
 .core-input-group legend { padding: 0 0 5px; color: #c8a96e; font-weight: 800; }
-.core-input-help { color: #e8e4dc; font-size: .82rem; }
-.core-input-help summary { width: fit-content; min-height: 44px; align-content: center; cursor: pointer; }
-.core-input-help p { margin: 0 0 8px; }
+.core-input-guide-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 10px;
+}
+.core-input-guide-bar h3 { margin: 4px 0 0; font-size: .92rem; }
+.core-input-guide-link {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #e8e4dc;
+  font: inherit;
+  font-size: .82rem;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  cursor: pointer;
+}
+.core-input-guide-link:focus-visible,
+.core-input-guide-bar h3:focus-visible { outline: 2px solid #d6b677; outline-offset: 2px; }
+.core-input-dialog-footer.is-guided { display: flex; gap: 10px; }
+.core-input-dialog-footer.is-guided .primary-cta { flex: 1; }
+.core-input-dialog-footer.is-guided .core-input-guide-link { flex-shrink: 0; }
 
 
 @media (max-width: 600px) {
