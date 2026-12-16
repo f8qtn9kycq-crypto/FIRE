@@ -23,8 +23,18 @@ import { getPlannerViewAction, PLANNER_VIEWS, transitionPlannerView } from "./ut
 import { buildPlanUrl, cleanPlanUrl } from "./utils/planUrl";
 import { getPlanStory } from "./utils/decisionStory";
 
+const PROGRESS_COMPARISONS = [
+  ["A", "A 標頭"],
+  ["B", "B 按鈕上方"],
+  ["C", "C 流程列"],
+];
+
 export default function App() {
   const t = zhTW;
+  const [progressDemo, setProgressDemo] = useState(() => {
+    const requested = new URLSearchParams(window.location.search).get("progressDemo");
+    return PROGRESS_COMPARISONS.some(([option]) => option === requested) ? requested : "B";
+  });
   const [tab, setTab] = useState(0);
   const [viewMode, setViewMode] = useState(PLANNER_VIEWS.INPUT);
   const [activePage, setActivePage] = useState("calculator");
@@ -219,9 +229,18 @@ export default function App() {
         </div>
       </dialog>
       <main className="app-content">
+        <section className="core-progress-demo-picker" aria-label="比較進度位置">
+          <p><strong>進度版型比較</strong>（預覽專用，請使用合成資料）</p>
+          <div>
+            {PROGRESS_COMPARISONS.map(([option, label]) => (
+              <button key={option} type="button" aria-pressed={progressDemo === option} onClick={() => setProgressDemo(option)}>{label}</button>
+            ))}
+          </div>
+        </section>
         <PlanTransfer inputs={inp} onImport={importPlan} />
         {viewMode === PLANNER_VIEWS.INPUT ? (
           <Inputs
+            progressDemo={progressDemo}
             inp={inp}
             setInput={setInput}
             ready={ready}

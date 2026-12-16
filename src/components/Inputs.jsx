@@ -54,7 +54,7 @@ function CoreInputProgress({ inp }) {
   );
 }
 
-export default function Inputs({ inp, setInput, ready, res, onShowResults, headingRef }) {
+export default function Inputs({ inp, setInput, ready, res, onShowResults, headingRef, progressDemo }) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [taxSettingsOpen, setTaxSettingsOpen] = useState(false);
   const [guideStep, setGuideStep] = useState(0);
@@ -172,7 +172,8 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
 
       <dialog
         ref={coreDialogRef}
-        className="core-input-dialog"
+        className={`core-input-dialog core-progress-demo core-progress-demo-${progressDemo.toLowerCase()}`}
+        data-progress-demo={progressDemo}
         aria-labelledby="core-input-dialog-title"
         onClose={() => {
           goToGuideStep(0);
@@ -181,18 +182,30 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
       >
         <header className="core-input-dialog-header">
           <h2 id="core-input-dialog-title">核心輸入試算</h2>
-          <button type="button" className="core-input-close" aria-label="關閉" onClick={() => coreDialogRef.current?.close()}>
-            <UtilityIcon name="closeBare" />
-          </button>
+          <div className="core-progress-demo-header-actions">
+            {progressDemo === "A" && <span className="core-input-guide-progress" aria-hidden="true">{guideStep + 1}/{CORE_INPUT_STEPS.length}</span>}
+            <button type="button" className="core-input-close" aria-label="關閉" onClick={() => coreDialogRef.current?.close()}>
+              <UtilityIcon name="closeBare" />
+            </button>
+          </div>
         </header>
         <div className="core-input-dialog-body" ref={coreBodyRef}>
-          <div className="core-input-guide-bar">
-            <h3 ref={guideStepTitleRef} tabIndex="-1">
-              <span>{CORE_INPUT_STEPS[guideStep].label}</span>
-              <span className="core-input-guide-progress" aria-hidden="true">{guideStep + 1}/{CORE_INPUT_STEPS.length}</span>
-              <span className="core-input-visually-hidden">第 {guideStep + 1} 步，共 {CORE_INPUT_STEPS.length} 步</span>
-            </h3>
-          </div>
+          {progressDemo === "C" ? (
+            <ol className="core-progress-demo-strip" aria-label="填寫步驟">
+              {["年齡", "資產", "現金流"].map((label, index) => (
+                <li key={label} ref={guideStep === index ? guideStepTitleRef : null} tabIndex={guideStep === index ? -1 : undefined} aria-current={guideStep === index ? "step" : undefined}>
+                  {label}{guideStep === index && <span className="core-input-visually-hidden"> 第 {guideStep + 1} 步，共 {CORE_INPUT_STEPS.length} 步</span>}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <div className="core-input-guide-bar">
+              <h3 ref={guideStepTitleRef} tabIndex="-1">
+                <span>{CORE_INPUT_STEPS[guideStep].label}</span>
+                <span className="core-input-visually-hidden"> 第 {guideStep + 1} 步，共 {CORE_INPUT_STEPS.length} 步</span>
+              </h3>
+            </div>
+          )}
           <fieldset className="core-input-group" hidden={guideStep !== 0}>
             <legend className="core-input-visually-hidden">年齡</legend>
             <div className="age-grid">
@@ -259,6 +272,12 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
           )}
         </div>
         <footer className="core-input-dialog-footer is-guided">
+          {progressDemo === "B" && (
+            <div className="core-progress-demo-footer-progress" aria-hidden="true">
+              <div>{CORE_INPUT_STEPS.map((step, index) => <span key={step.label} data-filled={index <= guideStep} />)}</div>
+              <span>{guideStep + 1}/{CORE_INPUT_STEPS.length}</span>
+            </div>
+          )}
           {guideStep > 0 && (
             <button type="button" className="core-input-guide-link" onClick={() => goToGuideStep(guideStep - 1)}>上一步</button>
           )}

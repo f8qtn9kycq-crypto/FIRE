@@ -2101,3 +2101,39 @@ body:has(.core-input-dialog[open]) { overflow: hidden; }
 .fire-message-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .fire-message-actions > button { margin: 0; width: 100%; min-width: 0; }
 body:has(.fire-message-dialog[open]) { overflow: hidden; }
+
+/* DEMO ONLY: progress placement comparison, not a production candidate. */
+.core-progress-demo-picker {
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  border: 1px solid #695836;
+  border-radius: 10px;
+  color: #e8e4dc;
+}
+.core-progress-demo-picker p { margin: 0 0 4px; font-size: .82rem; }
+.core-progress-demo-picker > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.core-progress-demo-picker button {
+  min-height: 44px;
+  padding: 5px 9px;
+  border: 1px solid #776345;
+  border-radius: 6px;
+  font: inherit;
+  font-size: .82rem;
+  color: #e8e4dc;
+  background: transparent;
+  cursor: pointer;
+}
+.core-progress-demo-picker button[aria-pressed="true"] { color: #17140e; background: #d6b677; }
+.core-progress-demo-header-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.core-progress-demo .core-input-guide-bar h3 { font-size: 1.3rem; font-weight: 800; }
+.core-progress-demo-b .core-input-dialog-footer { flex-wrap: wrap; }
+.core-progress-demo-footer-progress { display: flex; align-items: center; gap: 10px; flex-basis: 100%; color: #d6b677; font-size: .85rem; }
+.core-progress-demo-footer-progress > div { display: flex; gap: 5px; flex: 1; }
+.core-progress-demo-footer-progress > div > span { flex: 1; height: 5px; border-radius: 99px; background: #695836; }
+.core-progress-demo-footer-progress > div > span[data-filled="true"] { background: #d6b677; }
+.core-progress-demo-strip { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; margin: 6px 0 10px; padding: 0; list-style: none; }
+.core-progress-demo-strip li { display: flex; align-items: baseline; gap: 4px; color: #bdb4a5; font-size: .9rem; white-space: nowrap; }
+.core-progress-demo-strip li[aria-current="step"] { color: #f4dcae; font-size: 1.3rem; font-weight: 800; text-decoration: underline; text-underline-offset: .18em; }
+.core-progress-demo-strip li:not(:last-child)::after { content: "→" / ""; color: #bdb4a5; font-size: .9rem; font-weight: 400; text-decoration: none; }
+.core-progress-demo-picker button:focus-visible,
+.core-progress-demo-strip li:focus-visible { outline: 2px solid #d6b677; outline-offset: 2px; }
