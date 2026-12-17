@@ -81,6 +81,8 @@ for (const engine of [chromium, webkit]) {
         assert.equal(await advanced.isVisible(), false);
         await p.locator("#expenses").fill("12");
         await advanced.waitFor();
+        assert.match(await advanced.innerText(),/進階設定（選填）.*不調整會使用預設假設。/s);
+        assert.equal(await p.locator(".core-input-stepper li").count(),3);
         await advanced.click();
         assert(await p.getByText("通膨與提領", {exact:true}).isVisible());
         await advanced.click();
@@ -143,6 +145,11 @@ for (const engine of [chromium, webkit]) {
         });
         await p.goto(url.split("?")[0]);
         await advanced.waitFor(); // Already completed plan, not a new flow.
+        assert.match(await advanced.innerText(),/不調整會沿用目前設定。/);
+        await button(p,"查看退休試算結果").click();
+        await p.getByRole("heading",{name:"退休試算結果",exact:true}).waitFor();
+        assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("fire-inputs")).lifeExp),72);
+        await button(p,"調整規劃").click();
         await button(p,"編輯核心資料").click();
         await p.locator("#retirement-age").fill("75");
         assert.equal(await advanced.isVisible(), false);
@@ -152,6 +159,7 @@ for (const engine of [chromium, webkit]) {
         await button(p,"下一步").click();
         await advanced.waitFor();
         assert(await button(p,"請先修正輸入設定").isDisabled());
+        assert.match(await advanced.innerText(),/進階設定（需修正）/);
         await advanced.click();
         await p.getByText("進階假設",{exact:true}).click();
         await p.locator("#long-term-planning-age").fill("95");

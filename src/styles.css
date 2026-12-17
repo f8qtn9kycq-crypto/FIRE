@@ -2043,3 +2043,12 @@ body:has(.fire-message-dialog[open]) { overflow: hidden; }
 .app-shell[hidden] {
   display: none;
 }
+
+.advanced-optional-hint {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  color: #b5ada1;
+  font-size: .8125rem;
+  line-height: 1.4;
+}

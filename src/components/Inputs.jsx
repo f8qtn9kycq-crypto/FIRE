@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CURRENCIES, fmt, formatMoneyInput, moneyWanToTwd, parseMoneyInput } from "../utils/formatters";
 import { getAssumptionPresets } from "../utils/assumptionGuidance";
-import { DEFAULT_PLAN_END_AGE, getInputCompletion, getValidationAlert, validateInputsForDisplay } from "../utils/fireEngine";
+import { DEFAULT_PLAN_END_AGE, getInputCompletion, getValidationAlert, initialInputs, validateInputsForDisplay } from "../utils/fireEngine";
 import AssumptionGuide from "./AssumptionGuide";
 import UtilityIcon from "./UtilityIcon";
 import { Divider, NumInput, Slider } from "./SummaryCards";
@@ -11,6 +11,8 @@ const CORE_INPUT_STEPS = [
   { label: "目前資產", fields: ["assets"] },
   { label: "退休現金流", fields: ["expenses"] },
 ];
+
+const ADVANCED_FIELDS = ["swr", "inf", "lifeExp", "retPre", "retPost", "currencyCode", "cgTax"];
 
 const PRESETS = {
   retPre: getAssumptionPresets("retPre"),
@@ -71,6 +73,8 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
   const canShowResults = Boolean(ready && res && !hasBlockingValidation);
   const showInlineGuide = editing || !canShowResults;
   const showAdvanced = completion.allComplete && (!showInlineGuide || isFinalStep);
+  const advancedNeedsCorrection = validation.boundaryErrors.some(({ field }) => ADVANCED_FIELDS.includes(field));
+  const hasCustomAssumptions = ADVANCED_FIELDS.some(field => inp[field] !== initialInputs[field]);
 
   useEffect(() => {
     if (!showAdvanced || !cgTaxError) return;
@@ -244,7 +248,15 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
       )}
 
       <details className="advanced-panel" hidden={!showAdvanced} open={advancedOpen} onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}>
-        <summary className="advanced-entry"><UtilityIcon name="settings" /><span>進階設定</span></summary>
+        <summary className="advanced-entry">
+          <UtilityIcon name="settings" />
+          <span>
+            {advancedNeedsCorrection ? "進階設定（需修正）" : "進階設定（選填）"}
+            <small className="advanced-optional-hint">
+              {advancedNeedsCorrection ? "修正後即可查看結果。" : hasCustomAssumptions ? "不調整會沿用目前設定。" : "不調整會使用預設假設。"}
+            </small>
+          </span>
+        </summary>
         <div className="advanced-body">
           <details className="setting-panel">
             <summary>通膨與提領</summary>
