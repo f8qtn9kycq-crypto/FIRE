@@ -2,13 +2,11 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import FAQ from "./components/FAQ";
 import Inputs from "./components/Inputs";
 import FormulaGuide from "./components/FormulaGuide";
-import PlanActions from "./components/PlanActions";
-import PlanTransfer from "./components/PlanTransfer";
+import PlannerTools from "./components/PlannerTools";
 import PlannerResults from "./components/PlannerResults";
 import Projection from "./components/Projection";
 import Risk from "./components/Risk";
 import Tax from "./components/Tax";
-import UtilityIcon from "./components/UtilityIcon";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import zhTW from "./i18n/zhTW";
 import {
@@ -28,6 +26,9 @@ export default function App() {
   const [tab, setTab] = useState(0);
   const [viewMode, setViewMode] = useState(PLANNER_VIEWS.INPUT);
   const [activePage, setActivePage] = useState("calculator");
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const toolsTriggerRef = useRef(null);
+  const referenceScrollRef = useRef(0);
   const [inputViewRevision, setInputViewRevision] = useState(0);
   const inputHeadingRef = useRef(null);
   const resultHeadingRef = useRef(null);
@@ -140,12 +141,14 @@ export default function App() {
   const showResults = () => {
     const nextView = transitionPlannerView(viewMode, ready && Boolean(res));
     if (nextView !== PLANNER_VIEWS.RESULT) return;
+    setToolsOpen(false);
     setTab(1);
     setViewMode(nextView);
     focusViewHeading(resultHeadingRef);
   };
 
   const adjustPlan = () => {
+    setToolsOpen(false);
     setTab(0);
     setViewMode(PLANNER_VIEWS.INPUT);
     focusViewHeading(inputHeadingRef);
@@ -159,37 +162,38 @@ export default function App() {
   ];
   const resultTabs = t.tabs.slice(1).map((label, offset) => ({ label, index: offset + 1 }));
 
-  if (activePage === "guide") {
-    return <FormulaGuide onBack={() => setActivePage("calculator")} />;
-  }
+  const openReference = (page) => {
+    referenceScrollRef.current = window.scrollY;
+    setToolsOpen(false);
+    setActivePage(page);
+  };
 
-  if (activePage === "faq") {
-    return <FAQ onBack={() => setActivePage("calculator")} />;
-  }
+  const closeReference = () => {
+    setActivePage("calculator");
+    window.requestAnimationFrame(() => {
+      window.scrollTo(0, referenceScrollRef.current);
+      toolsTriggerRef.current?.focus({ preventScroll: true });
+    });
+  };
 
   return (
-    <div className="app-shell">
+    <>
+    <div className="app-shell" hidden={activePage !== "calculator"}>
       <div className="app-header">
         <div className="app-header-main">
           <div className="app-title-block">
             <div style={{ fontSize: 11, color: "#C8A96E", textTransform: "uppercase", marginBottom: 3 }}>{t.headerKicker}</div>
             <div className="app-title">{t.title}</div>
           </div>
-          <div className="header-actions">
-            <PlanActions onReset={openResetDialog} />
-            <button type="button" className="header-action-button" aria-label="常見問題" title="常見問題" onClick={() => setActivePage("faq")}>
-              <span className="header-action-icon" aria-hidden="true">
-                <UtilityIcon name="help" />
-              </span>
-              <span className="header-action-label">FAQ</span>
-            </button>
-            <button type="button" className="header-action-button" aria-label="計算公式" title="計算公式" onClick={() => setActivePage("guide")}>
-              <span className="header-action-icon" aria-hidden="true">
-                <UtilityIcon name="formula" />
-              </span>
-              <span className="header-action-label">公式</span>
-            </button>
-          </div>
+          <PlannerTools
+            open={toolsOpen}
+            onOpenChange={setToolsOpen}
+            triggerRef={toolsTriggerRef}
+            inputs={inp}
+            onImport={importPlan}
+            onReference={openReference}
+            onReset={openResetDialog}
+          />
         </div>
         <div style={{ fontSize: 12, color: "#8F8A80", marginTop: 4 }}>{t.subtitle}</div>
       </div>
@@ -220,7 +224,6 @@ export default function App() {
         </div>
       </dialog>
       <main className="app-content">
-        <PlanTransfer inputs={inp} onImport={importPlan} />
         {viewMode === PLANNER_VIEWS.INPUT ? (
           <Inputs
             key={inputViewRevision}
@@ -247,5 +250,8 @@ export default function App() {
         )}
       </main>
     </div>
+    {activePage === "guide" && <FormulaGuide onBack={closeReference} />}
+    {activePage === "faq" && <FAQ onBack={closeReference} />}
+    </>
   );
 }

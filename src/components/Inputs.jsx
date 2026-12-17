@@ -3,6 +3,7 @@ import { CURRENCIES, fmt, formatMoneyInput, moneyWanToTwd, parseMoneyInput } fro
 import { getAssumptionPresets } from "../utils/assumptionGuidance";
 import { DEFAULT_PLAN_END_AGE, getInputCompletion, getValidationAlert, validateInputsForDisplay } from "../utils/fireEngine";
 import AssumptionGuide from "./AssumptionGuide";
+import UtilityIcon from "./UtilityIcon";
 import { Divider, NumInput, Slider } from "./SummaryCards";
 
 const CORE_INPUT_STEPS = [
@@ -67,12 +68,15 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
   const shouldShowValidation =
     (hasTouchedPlanningAge || Boolean(cgTaxError)) && validationAlert.alertType !== "success";
   const hasBlockingValidation = validation.hasErrors && (hasTouchedPlanningAge || Boolean(cgTaxError));
+  const canShowResults = Boolean(ready && res && !hasBlockingValidation);
+  const showInlineGuide = editing || !canShowResults;
+  const showAdvanced = completion.allComplete && (!showInlineGuide || isFinalStep);
 
   useEffect(() => {
-    if (!cgTaxError) return;
+    if (!showAdvanced || !cgTaxError) return;
     setAdvancedOpen(true);
     setTaxSettingsOpen(true);
-  }, [cgTaxError]);
+  }, [cgTaxError, showAdvanced]);
 
   const setInputRef = (key) => (node) => {
     inputRefs.current[key] = node;
@@ -92,8 +96,10 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
   };
   const currentFields = CORE_INPUT_STEPS[guideStep]?.fields ?? [];
   const guideBoundaryErrors = validation.boundaryErrors.filter((error) => currentFields.includes(error.field));
-  if (guideStep === 0 && inp.retAge > 0 && (inp.lifeExp || DEFAULT_PLAN_END_AGE) <= inp.retAge) {
-    // Reuse the existing cross-field error, with focus on the editable field in this step.
+  // The default horizon can be resolved at step 1. A custom horizon is
+  // editable only after step 3, so retain the global warning and results gate
+  // without blocking the path to that setting.
+  if (guideStep === 0 && inp.lifeExp === DEFAULT_PLAN_END_AGE && inp.retAge >= DEFAULT_PLAN_END_AGE) {
     const horizonError = validation.boundaryErrors.find((error) => error.field === "lifeExp");
     if (horizonError) guideBoundaryErrors.push({ ...horizonError, field: "retAge" });
   }
@@ -118,9 +124,6 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
       goToGuideStep(CORE_INPUT_STEPS.findIndex((step) => step.fields.includes(completion.firstMissing.key)));
     }
   };
-
-  const canShowResults = Boolean(ready && res && !hasBlockingValidation);
-  const showInlineGuide = editing || !canShowResults;
 
   return (
     <section className="planner-inputs" aria-labelledby="planner-inputs-title">
@@ -240,8 +243,8 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
         </section>
       )}
 
-      <details className="advanced-panel" open={advancedOpen} onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}>
-        <summary>進階設定</summary>
+      <details className="advanced-panel" hidden={!showAdvanced} open={advancedOpen} onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}>
+        <summary className="advanced-entry"><UtilityIcon name="settings" /><span>進階設定</span></summary>
         <div className="advanced-body">
           <details className="setting-panel">
             <summary>通膨與提領</summary>

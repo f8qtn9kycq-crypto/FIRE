@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import zhTW from "../i18n/zhTW";
+import UtilityIcon from "./UtilityIcon";
 import { PLAN_FILE_MAX_BYTES, parsePlanFile, serializePlanFile } from "../utils/planFile";
 
 export default function PlanTransfer({ inputs, onImport }) {
@@ -81,7 +82,7 @@ export default function PlanTransfer({ inputs, onImport }) {
 
   return (
     <details className="plan-transfer" onToggle={(event) => { if (!event.currentTarget.open) cancel(); }}>
-      <summary>{t.title}</summary>
+      <summary className="transfer-entry planner-secondary-tool"><UtilityIcon name="backup" /><span>{t.title}</span></summary>
       <div className="plan-transfer-body">
         <p>{t.privacy}</p>
         <div className="plan-transfer-actions">
