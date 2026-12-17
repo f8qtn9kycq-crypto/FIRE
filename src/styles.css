@@ -2043,32 +2043,32 @@ body:has(.fire-message-dialog[open]) { overflow: hidden; }
 .app-shell[hidden] {
   display: none;
 }
-.retirement-age-trial {
+.retirement-contribution-trial {
   margin: 12px 0 16px;
 }
-.retirement-age-trial details {
+.retirement-contribution-trial details {
   border: 1px solid #4a402d;
   border-radius: 10px;
   background: #171612;
 }
-.retirement-age-trial summary {
+.retirement-contribution-trial summary {
   min-height: 44px;
   padding: 11px 12px;
   cursor: pointer;
   color: #c8a96e;
   font-weight: 700;
 }
-.retirement-age-trial-body {
+.retirement-contribution-trial-body {
   padding: 0 12px 12px;
   font-size: .9375rem;
 }
-.retirement-age-controls {
+.retirement-contribution-controls {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 8px;
   margin: 6px 0;
 }
-.retirement-age-controls button, .retirement-age-value {
+.retirement-contribution-controls button, .retirement-contribution-value {
   min-height: 44px;
   border: 1px solid #695836;
   border-radius: 8px;
@@ -2076,19 +2076,19 @@ body:has(.fire-message-dialog[open]) { overflow: hidden; }
   color: #e8e4dc;
   font: inherit;
 }
-.retirement-age-controls button {
+.retirement-contribution-controls button {
   min-width: 44px;
   padding: 6px 8px;
   cursor: pointer;
 }
-.retirement-age-value {
+.retirement-contribution-value {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
   padding: 0 10px;
 }
-.retirement-age-value input {
+.retirement-contribution-value input {
   min-width: 0;
   flex: 1;
   min-height: 44px;
@@ -2101,42 +2101,33 @@ body:has(.fire-message-dialog[open]) { overflow: hidden; }
   font-weight: 700;
   text-align: center;
 }
-.retirement-age-value:focus-within {
+.retirement-contribution-value:focus-within {
   outline: 2px solid #c8a96e;
   outline-offset: 1px;
 }
-.retirement-age-controls button:disabled,
-.retirement-age-actions button:disabled {
+.retirement-contribution-controls button:disabled,
+.retirement-contribution-actions button:disabled {
   opacity: .6;
   cursor: not-allowed;
 }
-.retirement-age-pending, .retirement-age-notice {
+.retirement-contribution-pending, .retirement-contribution-notice {
   font-size: .8125rem;
   color: #b5ada1;
 }
-.retirement-age-notice:empty { display: none; }
-.retirement-age-result {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
+.retirement-contribution-notice:empty { display: none; }
+.retirement-contribution-result {
   margin: 10px 0 0;
   overflow-wrap: anywhere;
 }
-.retirement-age-result strong {
-  font-size: 1.125rem;
-}
-.retirement-age-result small {
-  color: #b5ada1;
-}
-.retirement-age-actions {
+.retirement-contribution-result:empty { margin: 0; }
+.retirement-contribution-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px;
   margin: 10px 0 0;
 }
-.retirement-age-actions button {
+.retirement-contribution-actions button {
   margin: 0;
   min-width: 0;
   min-height: 44px;
