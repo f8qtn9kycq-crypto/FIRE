@@ -1998,9 +1998,16 @@ body:has(.fire-message-dialog[open]) { overflow: hidden; }
 }
 .planner-tools-panel .plan-transfer {
   margin-bottom: 0;
+  border: 0;
+  background: transparent;
+}
+.planner-tools-panel .plan-transfer[open] .plan-transfer-body {
+  padding-top: 8px;
 }
 .planner-tools-panel .planner-secondary-tool {
   width: 100%;
+  font-size: 1rem;
+  line-height: 1.4;
   justify-content: flex-start;
   white-space: normal;
 }
@@ -2008,7 +2015,7 @@ body:has(.fire-message-dialog[open]) { overflow: hidden; }
   padding-top: 7px;
   border-top: 1px solid #38342c;
 }
-.plan-transfer > .transfer-entry, .advanced-panel > .advanced-entry {
+.advanced-panel > .advanced-entry {
   display: flex;
   align-items: center;
   gap: 8px;

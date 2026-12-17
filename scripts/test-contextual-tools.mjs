@@ -39,6 +39,19 @@ for (const engine of [chromium, webkit]) {
         assert.equal(Math.round((await heading.boundingBox()).y), Math.round(before.y), "tools must not shift the input form");
         assert((await more.boundingBox()).height >= 44 && (await more.boundingBox()).width >= 44);
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+        const rows = await tools.locator(".planner-secondary-tool").evaluateAll(nodes =>
+          nodes.map(node => {
+            const {fontSize,fontWeight,fontStyle,fontFamily,lineHeight,color,gap} = getComputedStyle(node);
+            const {width,height} = node.querySelector("svg").getBoundingClientRect();
+            return {fontSize,fontWeight,fontStyle,fontFamily,lineHeight,color,gap,width,height,rowHeight:node.getBoundingClientRect().height};
+          }));
+        assert.equal(rows.length,5);
+        const {rowHeight:referenceHeight, ...reference} = rows[0];
+        assert(referenceHeight>=44);
+        for(const {rowHeight,...style} of rows){
+          assert(rowHeight>=44);
+          assert.deepEqual(style,reference,"all five menu rows share one typography and icon style");
+        }
         const backup = tools.locator(".plan-transfer > summary");
         await backup.click();
         const file = tools.locator("#plan-file-input");

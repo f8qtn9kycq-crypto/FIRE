@@ -82,7 +82,7 @@ export default function PlanTransfer({ inputs, onImport }) {
 
   return (
     <details className="plan-transfer" onToggle={(event) => { if (!event.currentTarget.open) cancel(); }}>
-      <summary className="transfer-entry"><UtilityIcon name="backup" /><span>{t.title}</span></summary>
+      <summary className="transfer-entry planner-secondary-tool"><UtilityIcon name="backup" /><span>{t.title}</span></summary>
       <div className="plan-transfer-body">
         <p>{t.privacy}</p>
         <div className="plan-transfer-actions">
