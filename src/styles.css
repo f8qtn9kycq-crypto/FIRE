@@ -2043,3 +2043,71 @@ body:has(.fire-message-dialog[open]) { overflow: hidden; }
 .app-shell[hidden] {
   display: none;
 }
+.retirement-age-trial {
+  margin: 12px 0 16px;
+}
+.retirement-age-trial details {
+  border: 1px solid #4a402d;
+  border-radius: 10px;
+  background: #171612;
+}
+.retirement-age-trial summary {
+  min-height: 44px;
+  padding: 11px 12px;
+  cursor: pointer;
+  color: #c8a96e;
+  font-weight: 700;
+}
+.retirement-age-trial-body {
+  padding: 0 12px 12px;
+  font-size: .9375rem;
+}
+.retirement-age-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  margin: 6px 0;
+}
+.retirement-age-controls button,
+.retirement-age-controls input {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 8px;
+  border: 1px solid #695836;
+  border-radius: 8px;
+  background: #252119;
+  color: #e8e4dc;
+  font: inherit;
+  text-align: center;
+}
+.retirement-age-controls button:disabled,
+.retirement-age-actions button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+#trial-age-hint, .retirement-age-notice {
+  font-size: .8125rem;
+  color: #b5ada1;
+}
+.retirement-age-notice:empty { display: none; }
+.retirement-age-compare, .retirement-age-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 0;
+}
+.retirement-age-compare > div {
+  padding: 9px;
+  border: 1px solid #38342c;
+  border-radius: 8px;
+}
+.retirement-age-compare strong {
+  display: block;
+  margin-top: 3px;
+}
+.retirement-age-actions button {
+  margin: 0;
+  min-width: 0;
+  min-height: 44px;
+  white-space: normal;
+}
