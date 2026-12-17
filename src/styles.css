@@ -1975,42 +1975,73 @@ body:has(.fire-message-dialog[open]) { overflow: hidden; }
   gap: 8px;
   margin: 6px 0;
 }
-.retirement-age-controls button,
-.retirement-age-controls input {
+.retirement-age-controls button, .retirement-age-value {
   min-height: 44px;
-  min-width: 44px;
-  padding: 6px 8px;
   border: 1px solid #695836;
   border-radius: 8px;
   background: #252119;
   color: #e8e4dc;
   font: inherit;
+}
+.retirement-age-controls button {
+  min-width: 44px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.retirement-age-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px;
+}
+.retirement-age-value input {
+  min-width: 0;
+  flex: 1;
+  min-height: 44px;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
   text-align: center;
+}
+.retirement-age-value:focus-within {
+  outline: 2px solid #c8a96e;
+  outline-offset: 1px;
 }
 .retirement-age-controls button:disabled,
 .retirement-age-actions button:disabled {
   opacity: .6;
   cursor: not-allowed;
 }
-#trial-age-hint, .retirement-age-notice {
+.retirement-age-pending, .retirement-age-notice {
   font-size: .8125rem;
   color: #b5ada1;
 }
 .retirement-age-notice:empty { display: none; }
-.retirement-age-compare, .retirement-age-actions {
+.retirement-age-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+.retirement-age-result strong {
+  font-size: 1.125rem;
+}
+.retirement-age-result small {
+  color: #b5ada1;
+}
+.retirement-age-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
   gap: 8px;
   margin: 10px 0 0;
-}
-.retirement-age-compare > div {
-  padding: 9px;
-  border: 1px solid #38342c;
-  border-radius: 8px;
-}
-.retirement-age-compare strong {
-  display: block;
-  margin-top: 3px;
 }
 .retirement-age-actions button {
   margin: 0;

@@ -9,7 +9,7 @@ const expected = age => getPlanStory(calculateResults({ ...base, retAge:age })).
 for(const engine of [pw.chromium,pw.webkit]){
   const browser = await engine.launch();
   try {
-    for(const width of [320,390,1024]){
+    for(const width of [320,390,412,1024]){
       const context = await browser.newContext({ viewport:{width,height:844} });
       try{
         const page = await context.newPage();
@@ -27,12 +27,12 @@ for(const engine of [pw.chromium,pw.webkit]){
         const trial = page.locator(".retirement-age-trial");
         const trigger = trial.locator("summary");
         const age = page.getByLabel("試算退休年齡（歲）");
-        const compared = trial.locator(".retirement-age-compare strong").last();
+        const compared = trial.locator(".retirement-age-result strong").last();
         const apply = button("套用到目前方案");
         const stored = () => page.evaluate(()=>JSON.parse(localStorage.getItem("fire-inputs")));
         const compare = async n => {
-          await page.waitForFunction(expected => document.querySelector(".retirement-age-compare strong:last-child") &&
-            [...document.querySelectorAll(".retirement-age-compare strong")].at(-1)?.textContent===expected, expected(n));
+          await page.waitForFunction(expected => document.querySelector(".retirement-age-result strong") &&
+            [...document.querySelectorAll(".retirement-age-result strong")].at(-1)?.textContent===expected, expected(n));
           assert.equal(await compared.textContent(),expected(n));
         };
         assert.equal(await age.count(),0);
@@ -46,8 +46,14 @@ for(const engine of [pw.chromium,pw.webkit]){
         assert((await button("增加 1 歲").boundingBox()).height>=44);
         await button("增加 1 歲").click();
         await compare(66);
+        assert.equal(await trial.locator(".retirement-age-pending").textContent(),"未套用");
+        assert.match(await trial.locator(".retirement-age-result").innerText(),/目標完成度/);
+        assert.match(await trial.locator(".retirement-age-result").innerText(),/原/);
         await button("減少 1 歲").click();
         assert.equal(await age.inputValue(),"65");
+        await age.fill("55");
+        await compare(55);
+        assert.equal(await age.inputValue(),"55");
         await age.fill("65.25");
         await compare(65.25);
         assert.equal(await page.locator(".phase-summary-rate span").textContent(),expected(65));
