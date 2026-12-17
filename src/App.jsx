@@ -241,6 +241,7 @@ export default function App() {
             onTabChange={setTab}
             panels={panels}
             onAdjustPlan={adjustPlan}
+            onApplyRetirementAge={(age) => setInput("retAge", age)}
             headingRef={resultHeadingRef}
           />
         )}
