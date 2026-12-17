@@ -68,14 +68,15 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
   const shouldShowValidation =
     (hasTouchedPlanningAge || Boolean(cgTaxError)) && validationAlert.alertType !== "success";
   const hasBlockingValidation = validation.hasErrors && (hasTouchedPlanningAge || Boolean(cgTaxError));
-  const needsAdvancedCorrection = validation.boundaryErrors.some(({ field }) => field === "cgTax" || field === "lifeExp");
-  const showAdvanced = completion.allComplete || needsAdvancedCorrection || advancedOpen;
+  const canShowResults = Boolean(ready && res && !hasBlockingValidation);
+  const showInlineGuide = editing || !canShowResults;
+  const showAdvanced = completion.allComplete && (!showInlineGuide || isFinalStep);
 
   useEffect(() => {
-    if (!cgTaxError) return;
+    if (!showAdvanced || !cgTaxError) return;
     setAdvancedOpen(true);
     setTaxSettingsOpen(true);
-  }, [cgTaxError]);
+  }, [cgTaxError, showAdvanced]);
 
   const setInputRef = (key) => (node) => {
     inputRefs.current[key] = node;
@@ -95,8 +96,10 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
   };
   const currentFields = CORE_INPUT_STEPS[guideStep]?.fields ?? [];
   const guideBoundaryErrors = validation.boundaryErrors.filter((error) => currentFields.includes(error.field));
-  if (guideStep === 0 && inp.retAge > 0 && (inp.lifeExp || DEFAULT_PLAN_END_AGE) <= inp.retAge) {
-    // Reuse the existing cross-field error, with focus on the editable field in this step.
+  // The default horizon can be resolved at step 1. A custom horizon is
+  // editable only after step 3, so retain the global warning and results gate
+  // without blocking the path to that setting.
+  if (guideStep === 0 && inp.lifeExp === DEFAULT_PLAN_END_AGE && inp.retAge >= DEFAULT_PLAN_END_AGE) {
     const horizonError = validation.boundaryErrors.find((error) => error.field === "lifeExp");
     if (horizonError) guideBoundaryErrors.push({ ...horizonError, field: "retAge" });
   }
@@ -121,9 +124,6 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
       goToGuideStep(CORE_INPUT_STEPS.findIndex((step) => step.fields.includes(completion.firstMissing.key)));
     }
   };
-
-  const canShowResults = Boolean(ready && res && !hasBlockingValidation);
-  const showInlineGuide = editing || !canShowResults;
 
   return (
     <section className="planner-inputs" aria-labelledby="planner-inputs-title">

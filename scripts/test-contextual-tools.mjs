@@ -17,7 +17,10 @@ for (const engine of [chromium, webkit]) {
         await p.addInitScript(() => {
           Object.defineProperty(navigator, "clipboard", {
             configurable: true,
-            value: { writeText: async url => { window.__qaShare = url; } }
+            value: { writeText: async url => {
+              if (window.__qaClipboardDenied) throw new Error("synthetic denial");
+              window.__qaShare = url;
+            } }
           });
         });
         await p.goto(url);
@@ -27,11 +30,14 @@ for (const engine of [chromium, webkit]) {
         const heading = p.getByRole("heading", { name: "退休規劃", exact: true });
         assert.equal(await button(p, "分享").count(), 0);
         assert.equal(await advanced.isVisible(), false);
+        assert.equal(await more.getAttribute("aria-label"), "更多");
+        assert.equal((await more.innerText()).trim(), "");
+        assert.equal(await more.locator("svg").count(), 1);
         const before = await heading.boundingBox();
         await more.click();
         await tools.waitFor();
         assert.equal(Math.round((await heading.boundingBox()).y), Math.round(before.y), "tools must not shift the input form");
-        assert((await more.boundingBox()).height >= 44);
+        assert((await more.boundingBox()).height >= 44 && (await more.boundingBox()).width >= 44);
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
         const backup = tools.locator(".plan-transfer > summary");
         await backup.click();
@@ -59,6 +65,7 @@ for (const engine of [chromium, webkit]) {
         assert.match(await p.locator("[data-step-state=current]").innerText(), /2\/3/);
         assert.equal(await advanced.isVisible(), false);
         await button(p, "下一步").click();
+        assert.equal(await advanced.isVisible(), false);
         await p.locator("#expenses").fill("12");
         await advanced.waitFor();
         await advanced.click();
@@ -70,18 +77,28 @@ for (const engine of [chromium, webkit]) {
         }
         await button(p, "查看退休試算結果").click();
         await p.getByRole("heading", { name:"退休試算結果",exact:true }).waitFor();
-        assert.equal(await button(p,"分享").count(),1);
+        assert.equal(await button(p,"分享").count(),0);
         if (width===390 && engine.name()==="chromium" && process.env.FIRE_QA_SCREENSHOT_DIR) {
           await p.screenshot({path:process.env.FIRE_QA_SCREENSHOT_DIR+"/FIRE-結果.png"});
         }
-        await button(p,"分享").click();
+        await more.click();
+        await tools.waitFor();
+
+        assert.equal(await button(p,"分享").count(),1);
+        await tools.getByRole("button",{name:"分享",exact:true}).click();
         await button(p,"複製試算連結").click();
         const copied=await p.evaluate(() => window.__qaShare);
         assert(copied && !new URL(copied).search && !new URL(copied).hash);
+        assert.equal(copied, new URL(url).origin + new URL(url).pathname);
+        await p.evaluate(() => {
+          window.__qaClipboardDenied = true;
+          window.prompt = (_message, value) => { window.__qaManualShare = value; return null; };
+        });
+        await button(p,"複製試算連結").click();
+        assert.equal(await p.evaluate(()=>window.__qaManualShare), copied);
         await p.keyboard.press("Escape");
         assert(await button(p,"分享").evaluate(e=>e===document.activeElement));
-        await more.click();
-        assert.equal(await tools.getByRole("button",{name:"分享",exact:true}).count(),0);
+        assert(await tools.isVisible());
         if (width===390 && engine.name()==="chromium" && process.env.FIRE_QA_SCREENSHOT_DIR) {
           await p.screenshot({path:process.env.FIRE_QA_SCREENSHOT_DIR+"/FIRE-更多.png"});
         }
@@ -108,6 +125,25 @@ for (const engine of [chromium, webkit]) {
         await button(p,"下一步").waitFor();
         assert.equal(await p.locator("#age").inputValue(),"");
         assert.equal(await p.evaluate(()=>localStorage.getItem("fire-inputs")),null);
+        await p.evaluate(inputs => localStorage.setItem("fire-inputs", JSON.stringify(inputs)), {
+          ...initialInputs, age:25, retAge:65, cash:40, expenses:10, lifeExp:72,
+        });
+        await p.goto(url.split("?")[0]);
+        await advanced.waitFor(); // Already completed plan, not a new flow.
+        await button(p,"編輯核心資料").click();
+        await p.locator("#retirement-age").fill("75");
+        assert.equal(await advanced.isVisible(), false);
+        assert.equal(await p.locator("#age").inputValue(),"25");
+        await button(p,"下一步").click();
+        assert.equal(await advanced.isVisible(), false);
+        await button(p,"下一步").click();
+        await advanced.waitFor();
+        assert(await button(p,"請先修正輸入設定").isDisabled());
+        await advanced.click();
+        await p.getByText("進階假設",{exact:true}).click();
+        await p.locator("#long-term-planning-age").fill("95");
+        await button(p,"查看退休試算結果").click();
+        await p.getByRole("heading", { name:"退休試算結果",exact:true }).waitFor();
         assert.deepEqual(errors,[]);
         console.log(engine.name(),width,"PASS tools, keyboard, invalid import, step restore, share, reset cancel, CTA, unchanged stored data");
       } finally { await context.close(); }

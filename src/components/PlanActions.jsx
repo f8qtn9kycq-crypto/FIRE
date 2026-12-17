@@ -27,13 +27,13 @@ export default function PlanActions() {
     closeShare();
   };
 
-  // WebKit may leave keyboard focus on the document after a pointer click.
-  // Escape still closes this disclosure, but never consumes a different dialog.
+  // WebKit pointer clicks can leave focus on the document. Keep Escape scoped
+  // to the open share panel in that case; do not consume another dialog's key.
   useEffect(() => {
     if (!shareOpen) return;
     const onEscape = (event) => {
       if (event.key !== "Escape" || event.defaultPrevented ||
-          document.querySelector("dialog[open], .planner-tools[open]")) return;
+          document.activeElement !== document.body || document.querySelector("dialog[open]")) return;
       event.preventDefault();
       setShareOpen(false);
       shareButtonRef.current?.focus({ preventScroll: true });

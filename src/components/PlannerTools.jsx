@@ -1,3 +1,4 @@
+import PlanActions from "./PlanActions";
 import PlanTransfer from "./PlanTransfer";
 import UtilityIcon from "./UtilityIcon";
 
@@ -19,12 +20,12 @@ export default function PlannerTools({ open, onOpenChange, triggerRef, inputs, o
         }
       }}
     >
-      <summary className="planner-secondary-tool" ref={triggerRef}>
+      <summary className="planner-secondary-tool planner-tools-trigger" aria-label="更多" ref={triggerRef}>
         <UtilityIcon name="more" />
-        <span>更多</span>
       </summary>
       {open && (
         <section className="planner-tools-panel" aria-label="更多工具">
+          <PlanActions />
           <PlanTransfer inputs={inputs} onImport={onImport} />
           <button type="button" className="planner-secondary-tool" onClick={() => onReference("faq")}>
             <UtilityIcon name="help" /><span>常見問題</span>

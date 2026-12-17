@@ -1951,7 +1951,7 @@ money-grid,
 body:has(.fire-message-dialog[open]) { overflow: hidden; }
 
 /* Contextual planning tools do not add a fixed navigation bar. */
-.planner-tools, .planner-results-header .plan-actions {
+.planner-tools {
   position: relative;
   flex: 0 0 auto;
 }
@@ -1972,6 +1972,7 @@ body:has(.fire-message-dialog[open]) { overflow: hidden; }
   cursor: pointer;
   white-space: nowrap;
 }
+.planner-tools > .planner-tools-trigger { padding: 0; }
 .planner-tools > summary, .plan-transfer > .transfer-entry, .advanced-panel > .advanced-entry {
   list-style: none;
 }
@@ -2015,8 +2016,15 @@ body:has(.fire-message-dialog[open]) { overflow: hidden; }
 .transfer-entry .utility-icon-svg, .advanced-entry .utility-icon-svg, .planner-secondary-tool .utility-icon-svg {
   flex-shrink: 0;
 }
-.planner-results-header .share-panel {
-  width: min(320px, calc(100vw - 32px));
+.planner-tools-panel .plan-actions {
+  display: grid;
+  gap: 6px;
+}
+.planner-tools-panel .share-panel {
+  position: static;
+  width: 100%;
+  max-height: none;
+  box-shadow: none;
 }
 .planner-secondary-tool:focus-visible, .advanced-entry:focus-visible, .transfer-entry:focus-visible {
   outline: 2px solid #c8a96e;
