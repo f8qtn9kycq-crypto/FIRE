@@ -1,15 +1,20 @@
-import { useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import UtilityIcon from "./UtilityIcon";
 
 import { buildPlanUrl } from "../utils/planUrl";
 import zhTW from "../i18n/zhTW";
 
-export default function PlanActions({ onReset }) {
+export default function PlanActions() {
   const t = zhTW.share;
   const [shareOpen, setShareOpen] = useState(false);
   const [shareStatus, setShareStatus] = useState("");
 
   const shareButtonRef = useRef(null);
+  const shareCloseRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (shareOpen) shareCloseRef.current?.focus({ preventScroll: true });
+  }, [shareOpen]);
 
   const closeShare = () => {
     setShareOpen(false);
@@ -21,6 +26,21 @@ export default function PlanActions({ onReset }) {
     event.preventDefault();
     closeShare();
   };
+
+  // WebKit may leave keyboard focus on the document after a pointer click.
+  // Escape still closes this disclosure, but never consumes a different dialog.
+  useEffect(() => {
+    if (!shareOpen) return;
+    const onEscape = (event) => {
+      if (event.key !== "Escape" || event.defaultPrevented ||
+          document.querySelector("dialog[open], .planner-tools[open]")) return;
+      event.preventDefault();
+      setShareOpen(false);
+      shareButtonRef.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  }, [shareOpen]);
 
   const copyShareUrl = async () => {
     const url = buildPlanUrl(window.location);
@@ -39,7 +59,7 @@ export default function PlanActions({ onReset }) {
     <div className="plan-actions">
       <button
         type="button"
-        className="header-action-button"
+        className="planner-secondary-tool"
         aria-label="分享"
         title="分享"
         aria-expanded={shareOpen}
@@ -51,10 +71,8 @@ export default function PlanActions({ onReset }) {
           setShareStatus("");
         }}
       >
-        <span className="header-action-icon" aria-hidden="true">
-          <UtilityIcon name="share" />
-        </span>
-        <span className="header-action-label">分享</span>
+        <UtilityIcon name="share" />
+        <span>分享</span>
       </button>
       <section className="share-panel" id="share-panel" aria-labelledby="share-panel-title" hidden={!shareOpen} onKeyDown={handleShareEscape}>
         <div className="share-panel-header">
@@ -62,6 +80,7 @@ export default function PlanActions({ onReset }) {
           <button
             type="button"
             className="share-close-button"
+            ref={shareCloseRef}
             aria-label={t.close}
             title={t.close}
             onClick={closeShare}
@@ -77,13 +96,6 @@ export default function PlanActions({ onReset }) {
         </button>
         {shareStatus && <div className="share-status" role="status">{shareStatus}</div>}
       </section>
-      <button type="button" className="header-action-button" aria-label="重設" title="重設" onClick={onReset}>
-        <span className="header-action-icon" aria-hidden="true">
-          <UtilityIcon name="reset" />
-        </span>
-        <span className="header-action-label">重設</span>
-      </button>
-
     </div>
   );
 }

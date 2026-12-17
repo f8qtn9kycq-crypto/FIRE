@@ -1,4 +1,11 @@
 const ICON_PATHS = {
+  more: (
+    <>
+      <circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" />
+    </>
+  ),
+  backup: <path d="M6 3h8l4 4v14H6zM14 3v5h4M9 14h6m-3-3v6" />,
+  settings: <path d="M4 7h16M4 17h16M8 4v6m8 4v6" />,
   share: (
     <path d="M21 3 10.5 13.5M21 3l-6.7 18-3.8-7.5L3 9.7 21 3Z" />
   ),

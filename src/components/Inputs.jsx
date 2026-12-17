@@ -3,6 +3,7 @@ import { CURRENCIES, fmt, formatMoneyInput, moneyWanToTwd, parseMoneyInput } fro
 import { getAssumptionPresets } from "../utils/assumptionGuidance";
 import { DEFAULT_PLAN_END_AGE, getInputCompletion, getValidationAlert, validateInputsForDisplay } from "../utils/fireEngine";
 import AssumptionGuide from "./AssumptionGuide";
+import UtilityIcon from "./UtilityIcon";
 import { Divider, NumInput, Slider } from "./SummaryCards";
 
 const CORE_INPUT_STEPS = [
@@ -67,6 +68,8 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
   const shouldShowValidation =
     (hasTouchedPlanningAge || Boolean(cgTaxError)) && validationAlert.alertType !== "success";
   const hasBlockingValidation = validation.hasErrors && (hasTouchedPlanningAge || Boolean(cgTaxError));
+  const needsAdvancedCorrection = validation.boundaryErrors.some(({ field }) => field === "cgTax" || field === "lifeExp");
+  const showAdvanced = completion.allComplete || needsAdvancedCorrection || advancedOpen;
 
   useEffect(() => {
     if (!cgTaxError) return;
@@ -240,8 +243,8 @@ export default function Inputs({ inp, setInput, ready, res, onShowResults, headi
         </section>
       )}
 
-      <details className="advanced-panel" open={advancedOpen} onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}>
-        <summary>進階設定</summary>
+      <details className="advanced-panel" hidden={!showAdvanced} open={advancedOpen} onToggle={(e) => setAdvancedOpen(e.currentTarget.open)}>
+        <summary className="advanced-entry"><UtilityIcon name="settings" /><span>進階設定</span></summary>
         <div className="advanced-body">
           <details className="setting-panel">
             <summary>通膨與提領</summary>

@@ -1949,3 +1949,82 @@ money-grid,
 .fire-message-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .fire-message-actions > button { margin: 0; width: 100%; min-width: 0; }
 body:has(.fire-message-dialog[open]) { overflow: hidden; }
+
+/* Contextual planning tools do not add a fixed navigation bar. */
+.planner-tools, .planner-results-header .plan-actions {
+  position: relative;
+  flex: 0 0 auto;
+}
+.planner-secondary-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid #38342c;
+  border-radius: 8px;
+  background: #151410;
+  color: #c8a96e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.planner-tools > summary, .plan-transfer > .transfer-entry, .advanced-panel > .advanced-entry {
+  list-style: none;
+}
+.planner-tools > summary::-webkit-details-marker,
+.plan-transfer > .transfer-entry::-webkit-details-marker,
+.advanced-panel > .advanced-entry::-webkit-details-marker {
+  display: none;
+}
+.planner-tools-panel {
+  position: absolute;
+  inset: calc(100% + 8px) 0 auto auto;
+  z-index: 45;
+  display: grid;
+  gap: 6px;
+  width: min(340px, calc(100vw - 32px));
+  max-height: calc(100dvh - 112px - env(safe-area-inset-bottom));
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid #4a402d;
+  border-radius: 10px;
+  background: #171612;
+  box-shadow: 0 14px 32px #0008;
+}
+.planner-tools-panel .plan-transfer {
+  margin-bottom: 0;
+}
+.planner-tools-panel .planner-secondary-tool {
+  width: 100%;
+  justify-content: flex-start;
+  white-space: normal;
+}
+.planner-tools-danger {
+  padding-top: 7px;
+  border-top: 1px solid #38342c;
+}
+.plan-transfer > .transfer-entry, .advanced-panel > .advanced-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.transfer-entry .utility-icon-svg, .advanced-entry .utility-icon-svg, .planner-secondary-tool .utility-icon-svg {
+  flex-shrink: 0;
+}
+.planner-results-header .share-panel {
+  width: min(320px, calc(100vw - 32px));
+}
+.planner-secondary-tool:focus-visible, .advanced-entry:focus-visible, .transfer-entry:focus-visible {
+  outline: 2px solid #c8a96e;
+  outline-offset: 2px;
+}
+.planner-inputs .advanced-panel[hidden] {
+  display: none;
+}
+.app-shell[hidden] {
+  display: none;
+}
