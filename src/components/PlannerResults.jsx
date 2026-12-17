@@ -1,5 +1,5 @@
 import MobileSummary from "./MobileSummary";
-import RetirementAgeTrial from "./RetirementAgeTrial";
+import RetirementContributionTrial from "./RetirementContributionTrial";
 
 export default function PlannerResults({
   inp,
@@ -10,7 +10,7 @@ export default function PlannerResults({
   onTabChange,
   panels,
   onAdjustPlan,
-  onApplyRetirementAge,
+  onApplyRetirementContribution,
   headingRef,
 }) {
   return (
@@ -23,7 +23,14 @@ export default function PlannerResults({
       </header>
 
       <MobileSummary inp={inp} res={res} story={story} />
-      {res && <RetirementAgeTrial inputs={inp} baselineRate={story.achievementRate} onApply={onApplyRetirementAge} />}
+      {res && inp.retAge > inp.age && (
+        <RetirementContributionTrial
+          inputs={inp}
+          baselinePortfolio={res.portAtRet}
+          currency={res.currency}
+          onApply={onApplyRetirementContribution}
+        />
+      )}
 
       <div className="tab-bar result-tab-bar" aria-label="退休試算詳細結果">
         {tabs.map(({ label, index }) => (
