@@ -27,6 +27,7 @@ export default function PlannerResults({
         <RetirementContributionTrial
           inputs={inp}
           baselinePortfolio={res.portAtRet}
+          baselineAchievementRate={story.achievementRate}
           currency={res.currency}
           onApply={onApplyRetirementContribution}
         />

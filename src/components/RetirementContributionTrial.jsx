@@ -1,15 +1,16 @@
 import { useRef, useState } from "react";
 import { formatContributionDifference, readContributionTrial } from "../utils/retirementContributionTrial";
 
-export default function RetirementContributionTrial({ inputs, baselinePortfolio, currency, onApply }) {
+export default function RetirementContributionTrial({ inputs, baselinePortfolio, baselineAchievementRate, currency, onApply }) {
   const triggerRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(null);
   const [notice, setNotice] = useState("");
   const raw = draft ?? inputs.annualContrib;
   const unit = currency.code === "USD" ? "萬美元" : "萬元";
-  const { amount, error, deltaWan } = open ? readContributionTrial(raw, inputs, baselinePortfolio) : {};
+  const { amount, error, deltaWan, achievementRate } = open ? readContributionTrial(raw, inputs, baselinePortfolio) : {};
   const changed = open && !error && amount !== inputs.annualContrib;
+  const showRateChange = changed && Number.isFinite(baselineAchievementRate) && Number.isFinite(achievementRate);
 
   const step = (delta) => {
     if (!open || error) return null;
@@ -61,9 +62,14 @@ export default function RetirementContributionTrial({ inputs, baselinePortfolio,
               <button type="button" aria-label={`增加 1 ${unit}`} disabled={next === null} onClick={() => setDraft(next)}>＋1</button>
             </div>
             {error ? <p id="trial-contribution-error" className="input-group-error" role="alert">{error}</p> : (
-              <p className="retirement-contribution-result" role="status">
-                {changed ? formatContributionDifference(deltaWan, unit) : ""}
-              </p>
+              <div className="retirement-contribution-result" role="status">
+                {changed && <p className="retirement-contribution-difference">{formatContributionDifference(deltaWan, unit)}</p>}
+                {showRateChange && (
+                  <p className="retirement-contribution-achievement">
+                    FIRE 達成率：原方案 {baselineAchievementRate}% → 試算 {achievementRate}%
+                  </p>
+                )}
+              </div>
             )}
             <div className="retirement-contribution-actions">
               <small className="retirement-contribution-pending">{changed ? "未套用" : ""}</small>
