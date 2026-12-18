@@ -1,3 +1,4 @@
+import { getPlanStory } from "./decisionStory.js";
 import { validateMoneyInput } from "./formatters.js";
 import { calculateRetirementReadiness } from "./retirementReadiness.js";
 
@@ -18,7 +19,11 @@ export function readContributionTrial(raw, inputs, baselinePortfolio) {
   if (!candidate || !Number.isFinite(candidate.portAtRet)) return { error: "無法試算這個金額。" };
   const deltaWan = (candidate.portAtRet - baselinePortfolio) * candidate.currency.rate / 10_000;
   if (!Number.isFinite(deltaWan)) return { error: "無法試算這個金額。" };
-  return { amount, nextInputs, deltaWan };
+  const { achievementRate } = getPlanStory({
+    assessmentPortfolio: candidate.portAtRet,
+    fireTarget: candidate.fireTarget,
+  });
+  return { amount, nextInputs, deltaWan, achievementRate };
 }
 
 export function formatContributionDifference(deltaWan, unit) {

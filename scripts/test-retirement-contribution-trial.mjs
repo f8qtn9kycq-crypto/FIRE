@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { calculateResults, initialInputs } from "../src/utils/fireEngine.js";
+import { getPlanStory } from "../src/utils/decisionStory.js";
 import { formatContributionDifference } from "../src/utils/retirementContributionTrial.js";
 const pw = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || "playwright");
 const url = process.env.FIRE_QA_URL || "http://127.0.0.1:4988/FIRE/";
-const base = { ...initialInputs, age:25, retAge:65, cash:80, expenses:15, annualContrib:6 };
+const base = { ...initialInputs, age:25, retAge:65, cash:1, expenses:15, annualContrib:6 };
 
 async function seed(page, plan) {
   await page.addInitScript(data => {
@@ -24,7 +25,7 @@ async function seed(page, plan) {
 for (const engine of [pw.chromium, pw.webkit]) {
   const browser = await engine.launch();
   try {
-    for (const width of [320, 390, 412]) {
+    for (const width of [320, 375, 390]) {
       const context = await browser.newContext({ viewport: { width, height: 844 } });
       try {
         const page = await context.newPage();
@@ -41,9 +42,20 @@ for (const engine of [pw.chromium, pw.webkit]) {
         const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("fire-inputs")));
         const snapshot = await stored(), href = page.url();
         const baseline = calculateResults(plan);
+        const baselineRate = getPlanStory(baseline).achievementRate;
+        const comparison = trial.locator(".retirement-contribution-result");
+        const achievement = comparison.locator(".retirement-contribution-achievement");
+        const topRate = page.getByText("FIRE 目標完成度", { exact:false }).locator("..").locator("span").first();
         const compare = async amount => {
-          const delta = (calculateResults({ ...plan, annualContrib:amount }).portAtRet - baseline.portAtRet) * baseline.currency.rate / 10_000;
-          assert.equal(await trial.locator(".retirement-contribution-result").textContent(), formatContributionDifference(delta, unit));
+          const candidate = calculateResults({ ...plan, annualContrib:amount });
+          const delta = (candidate.portAtRet - baseline.portAtRet) * baseline.currency.rate / 10_000;
+          const candidateRate = getPlanStory(candidate).achievementRate;
+          assert.equal(await comparison.locator(".retirement-contribution-difference").textContent(), formatContributionDifference(delta, unit));
+          assert.equal(await achievement.textContent(), `FIRE 達成率：原方案 ${baselineRate}% → 試算 ${candidateRate}%`);
+          assert.equal(await topRate.textContent(), `${baselineRate}%`);
+          assert.equal(await comparison.getAttribute("role"), "status");
+          assert.equal(await comparison.locator("[role=status], [aria-live]").count(), 0);
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
           assert.equal(await trial.locator(".retirement-contribution-pending").textContent(), "未套用");
         };
         const unchanged = async () => {
@@ -63,6 +75,12 @@ for (const engine of [pw.chromium, pw.webkit]) {
         assert((await button(`增加 1 ${unit}`).boundingBox()).height >= 44);
         await button(`增加 1 ${unit}`).click();
         await compare(7);
+        await value.fill("5");
+        await compare(5);
+        await value.fill("6.0001");
+        await compare(6.0001);
+        await value.fill("6");
+        assert.equal(await achievement.count(), 0);
         await value.fill("6.25");
         await button(`增加 1 ${unit}`).click();
         assert.equal(await value.inputValue(), "7.25");
@@ -70,6 +88,11 @@ for (const engine of [pw.chromium, pw.webkit]) {
         await compare(6.25);
         await value.fill("-1");
         assert.match(await trial.getByRole("alert").innerText(), /最低為 0/);
+        assert.equal(await achievement.count(), 0);
+        await value.fill("");
+        assert.equal(await achievement.count(), 0);
+        await value.fill("abc");
+        assert.equal(await achievement.count(), 0);
         assert.equal(await apply.isDisabled(), true);
         await unchanged();
         await value.press("Escape");
@@ -92,6 +115,8 @@ for (const engine of [pw.chromium, pw.webkit]) {
         await value.waitFor({state:"detached"});
         assert.equal(await trigger.evaluate(el => el === document.activeElement), true);
         assert.deepEqual(await stored(), { ...snapshot, annualContrib:6.25 });
+        assert.equal(await topRate.textContent(), `${getPlanStory(calculateResults({ ...plan, annualContrib:6.25 })).achievementRate}%`);
+        assert.equal(await achievement.count(), 0);
         assert.equal(page.url(), href);
         await page.locator(".planner-tools > summary").click();
         await button("分享").click();
